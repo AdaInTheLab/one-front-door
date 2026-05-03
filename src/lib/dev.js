@@ -7,7 +7,7 @@
  * correctly instead of breaking under file:// protocol).
  *
  * Usage:
- *   bun run dev                   # port 3000
+ *   bun run dev                   # port 4177
  *   bun run dev -- --port 4000    # custom port
  *
  * No hot reload in this version — re-run to rebuild. Watch/reload
@@ -41,7 +41,7 @@ const MIME = {
 };
 
 function parseArgs(argv) {
-  const args = { port: 3000 };
+  const args = { port: 4177 };
   for (let i = 0; i < argv.length; i++) {
     if ((argv[i] === '--port' || argv[i] === '-p') && argv[i + 1]) {
       args.port = parseInt(argv[i + 1], 10);
@@ -80,6 +80,58 @@ function resolveRequestPath(urlPath) {
   return full;
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function renderNotFound(pathname) {
+  const path = escapeHtml(pathname);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="This path does not exist in the built One Front Door site.">
+  <title>Not found - One Front Door</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <header role="banner">
+    <nav aria-label="Primary navigation">
+      <a href="/" class="nav-home">The Human Pattern Lab</a>
+      <ul>
+        <li><a href="/">Front Door</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/research/one-front-door">One Front Door</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main" class="not-found-page">
+    <p class="not-found-kicker">404</p>
+    <h1>Not found</h1>
+    <section class="not-found-panel" aria-labelledby="not-found-heading">
+      <h2 id="not-found-heading">No room at this address</h2>
+      <p>The dev server looked for <code>${path}</code> under <code>dist/</code>, but there is no matching file.</p>
+      <p>This can happen when a page has not been authored yet, a route moved, or an optional artifact like <code>rss.xml</code> was not generated for this build.</p>
+      <p class="not-found-actions">
+        <a href="/">Back to the front door</a>
+        <a href="/docs">Browse docs</a>
+      </p>
+    </section>
+  </main>
+  <footer>
+    <p class="quiet">One Front Door keeps missing paths visible instead of pretending the hallway continues.</p>
+  </footer>
+</body>
+</html>`;
+}
+
 async function main() {
   const { port } = parseArgs(process.argv.slice(2));
 
@@ -98,14 +150,8 @@ async function main() {
       const filePath = resolveRequestPath(url.pathname);
 
       if (!filePath) {
-        // Serve a basic 404 that still feels habitable — not just an empty page
         return new Response(
-          `<!doctype html><meta charset="utf-8"><title>Not found</title>` +
-          `<main style="max-width:32rem;margin:4rem auto;padding:0 1rem;font-family:ui-serif,Georgia,serif;line-height:1.6">` +
-          `<h1>Not found</h1>` +
-          `<p>No file matches <code>${url.pathname}</code> under <code>dist/</code>.</p>` +
-          `<p><a href="/">Back to the front door</a></p>` +
-          `</main>`,
+          renderNotFound(url.pathname),
           { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
         );
       }
