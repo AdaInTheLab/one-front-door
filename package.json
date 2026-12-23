@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "description": "A web framework where habitability is a structural constraint, not a suggestion.",
   "type": "module",
+  "bin": {
+    "ofd": "bin/ofd.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
   "scripts": {
     "build": "bun run src/lib/build.js",
     "dev": "bun run src/lib/dev.js",

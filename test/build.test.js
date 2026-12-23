@@ -76,6 +76,66 @@ describe('a site-mode build', () => {
     expect(report.pages.map(pg => pg.output).sort()).toEqual(['docs/index.html', 'index.html']);
   });
 
+  test('the published report names sources relative to the project, not the machine', async () => {
+    const p = project({
+      'src/pages/index.md': sitePage('Home', 1),
+      'src/pages/docs/index.md': sitePage('Docs', 2),
+    });
+    await p.build();
+
+    const raw = p.read('habitability.json');
+    const report = JSON.parse(raw);
+    expect(report.pages.map(pg => pg.file).sort()).toEqual(['src/pages/docs/index.md', 'src/pages/index.md']);
+    // Nothing in the report gives away where the project lives on disk.
+    expect(raw).not.toContain(p.root);
+    expect(raw).not.toContain(JSON.stringify(p.root).slice(1, -1));
+  });
+
+  test('content kept outside the project is named by its folder, not by the way there', async () => {
+    // A notebook whose entries live in a sibling folder, as a content repository would.
+    const content = mkdtempSync(join(tmpdir(), 'ofd-content-'));
+    projects.push(content);
+    mkdirSync(join(content, 'notes'), { recursive: true });
+    writeFileSync(join(content, 'notes', 'first.md'), entry('first'));
+    const p = project({
+      'ofd.config.js': `export default {
+  siteName: 'Test Lab',
+  siteUrl: 'https://lab.test/',
+  contentRoots: [
+    { path: 'src/pages', mode: 'site' },
+    { path: ${JSON.stringify(join(content, 'notes'))}, mode: 'notebook' },
+  ],
+};
+`,
+      'src/pages/index.md': sitePage('Home', 1),
+    });
+    await p.build();
+
+    const raw = p.read('habitability.json');
+    const files = JSON.parse(raw).pages.map(pg => pg.file).filter(Boolean);
+    expect(files).toContain('src/pages/index.md');
+    expect(files).toContain('notes/first.md');
+    expect(files.some(f => f.includes('..'))).toBe(false);
+    expect(raw).not.toContain(JSON.stringify(content).slice(1, -1));
+  });
+
+  test('outDir builds the project somewhere else and leaves dist/ alone', async () => {
+    const p = project({ 'src/pages/index.md': sitePage('Home', 1), 'public/style.css': 'body{}' });
+    await p.build();
+    p.write('src/pages/index.md', sitePage('Changed', 1));
+
+    const elsewhere = mkdtempSync(join(tmpdir(), 'ofd-out-'));
+    projects.push(elsewhere);
+    const result = await build({ projectRoot: p.root, outDir: elsewhere, quiet: true });
+
+    expect(result.dist).toBe(elsewhere);
+    expect(readFileSync(join(elsewhere, 'index.html'), 'utf-8')).toContain('<h1>Changed</h1>');
+    expect(existsSync(join(elsewhere, 'style.css'))).toBe(true);
+    expect(existsSync(join(elsewhere, 'llms.txt'))).toBe(true);
+    // The project's own dist/ still holds the earlier build.
+    expect(p.read('index.html')).toContain('<h1>Home</h1>');
+  });
+
   test('offers no feed link when there is no feed', async () => {
     const p = project({ 'src/pages/index.md': sitePage('Home', 1) });
     await p.build();
@@ -292,5 +352,205 @@ describe('auditing built output', () => {
     await p.build();
     writeFileSync(join(p.root, 'dist', 'index.html'), '<html><body><p>Gutted.</p></body></html>');
     expect(auditDist(join(p.root, 'dist')).every(r => r.pass)).toBe(false);
+  });
+});
+
+describe('pages beneath other pages', () => {
+  const child = (heading, order, parent, body) =>
+    sitePage(heading, order, body, `  parent: ${parent}\n`);
+  const tree = () => project({
+    'src/pages/index.md': sitePage('Home', 1),
+    'src/pages/fix/index.md': sitePage('What we fix', 2),
+    'src/pages/fix/lamps.md': child('Lamps', 1, '/fix'),
+    'src/pages/fix/bulbs.md': child('Bulbs', 2, '/fix/lamps/'),
+    'src/pages/visit.md': sitePage('Find us', 3),
+  });
+
+  test('a page with a parent leaves the primary nav and gains a breadcrumb', async () => {
+    const p = tree();
+    await p.build();
+    const lamps = p.read('fix/lamps/index.html');
+    const nav = lamps.slice(lamps.indexOf('<nav aria-label="Primary'), lamps.indexOf('</nav>'));
+
+    expect(nav).not.toContain('/fix/lamps');
+    expect(nav).toContain('<a href="/visit">Find us</a>');
+    expect(lamps).toContain('<nav class="breadcrumbs" aria-label="Breadcrumb">');
+    expect(lamps).toContain('<li><a href="/">Home</a></li>');
+    expect(lamps).toContain('<li><a href="/fix">What we fix</a></li>');
+    expect(lamps).toContain('<li aria-current="page">Lamps</li>');
+  });
+
+  test('only one nav link says "current page"; the section says "true"', async () => {
+    const p = tree();
+    await p.build();
+    const lamps = p.read('fix/lamps/index.html');
+    const nav = lamps.slice(lamps.indexOf('<nav aria-label="Primary'), lamps.indexOf('</nav>'));
+    expect(nav).toContain('<a href="/fix" aria-current="true">What we fix</a>');
+    expect(nav).not.toContain('aria-current="page"');
+
+    const section = p.read('fix/index.html');
+    expect(section).toContain('<a href="/fix" aria-current="page">What we fix</a>');
+    expect(section).not.toContain('class="breadcrumbs"');
+  });
+
+  test('breadcrumbs follow the chain of parents, however deep', async () => {
+    const p = tree();
+    await p.build();
+    const bulbs = p.read('fix/bulbs/index.html');
+    const crumbs = bulbs.slice(bulbs.indexOf('<nav class="breadcrumbs"'));
+    expect(crumbs.indexOf('/fix"')).toBeLessThan(crumbs.indexOf('/fix/lamps"'));
+    expect(crumbs).toContain('<li aria-current="page">Bulbs</li>');
+  });
+
+  test('llms.txt lists children under their parent', async () => {
+    const p = tree();
+    await p.build();
+    const map = p.read('llms.txt');
+    expect(map).toContain('- /fix — What we fix. The What we fix room.\n  - /fix/lamps — Lamps. The Lamps room.\n    - /fix/bulbs — Bulbs.');
+    expect(map).toContain('\n- /visit — Find us.');
+  });
+
+  test('a parent that does not exist blocks the build and names the page', async () => {
+    const p = project({
+      'src/pages/index.md': sitePage('Home', 1),
+      'src/pages/fix.md': sitePage('What we fix', 2),
+      'src/pages/lamps.md': child('Lamps', 3, '/what-we-fix'),
+    });
+    const message = await blocked(p);
+    expect(message).toContain('lamps.md');
+    expect(message).toContain('nav.parent is "/what-we-fix", but no page lives there');
+    expect(message).toContain('/fix');
+    expect(p.has('index.html')).toBe(false);
+  });
+
+  test('a page cannot be its own ancestor', async () => {
+    const p = project({
+      'src/pages/index.md': sitePage('Home', 1),
+      'src/pages/a.md': child('A', 2, '/b'),
+      'src/pages/b.md': child('B', 3, '/a'),
+    });
+    expect(await blocked(p)).toContain('goes in a circle');
+  });
+
+  test('nav.parent has to look like an address', async () => {
+    const p = project({
+      'src/pages/index.md': sitePage('Home', 1),
+      'src/pages/lamps.md': child('Lamps', 2, '"What we fix"'),
+    });
+    expect(await blocked(p)).toContain('nav.parent must be the address of the page above this one');
+  });
+
+  test('a hidden page is built but stays out of the nav', async () => {
+    const p = project({
+      'src/pages/index.md': sitePage('Home', 1),
+      'src/pages/thanks.md': sitePage('Thank you', 2, 'Done.', '  hidden: true\n'),
+    });
+    await p.build();
+    expect(p.has('thanks/index.html')).toBe(true);
+    expect(p.read('index.html')).not.toContain('href="/thanks"');
+    expect(p.read('sitemap.xml')).toContain('/thanks');
+  });
+});
+
+describe('the not-found page', () => {
+  test('is written to 404.html and is not a destination', async () => {
+    const p = project({
+      'src/pages/index.md': sitePage('Home', 1),
+      'src/pages/404.md': sitePage('Page not found', 99, 'Try the [front door](/).'),
+    });
+    const result = await p.build();
+    expect(result.written).toBe(2);
+    expect(p.has('404.html')).toBe(true);
+    expect(p.has('404/index.html')).toBe(false);
+    expect(p.read('404.html')).toContain('<h1>Page not found</h1>');
+    expect(p.read('index.html')).not.toContain('href="/404"');
+    expect(p.read('sitemap.xml')).not.toContain('404');
+    expect(p.read('llms.txt')).not.toContain('/404');
+    const report = JSON.parse(p.read('habitability.json'));
+    expect(report.pages.find(x => x.slug === '/404').output).toBe('404.html');
+  });
+});
+
+describe('site data', () => {
+  const CONFIG = `export default {
+    siteName: 'Test Café',
+    data: {
+      next: { date: 'Saturday 16 January', iso: '2027-01-16T10:00:00+00:00' },
+      venue: { name: 'Hall & Garden', place: { '@type': 'Place', name: 'Hall & Garden' } },
+      sessions: [{ date: '16 January' }, { date: '6 February' }],
+    },
+  };\n`;
+
+  test('one fact reaches the body, the head and the JSON-LD', async () => {
+    const p = project({
+      'ofd.config.js': CONFIG,
+      'src/rooms/session.ofd': '<room element="li" requires="date">\n{date}\n</room>',
+      'src/pages/index.md':
+        `---\npurpose: "Next session: ::data[next.date]."\nposition: "Root"\nheading: "Home"\nnav:\n  label: "Home"\n  order: 1\n` +
+        `schema: Event\njsonld:\n  startDate: "::data[next.iso]"\n  location: "::data[venue.place]"\n---\n\n` +
+        `We meet on **::data[next.date]** at ::data[venue.name].\n\n<ul>\n::room[session]{each="sessions"}\n</ul>\n\nIn code it stays: \`::data[next.date]\`\n`,
+    });
+    await p.build();
+    const html = p.read('index.html');
+
+    expect(html).toContain('<strong>Saturday 16 January</strong> at Hall &amp; Garden');
+    expect(html).toContain('<meta name="description" content="Next session: Saturday 16 January.">');
+    expect(html.match(/<li>/g).length).toBeGreaterThanOrEqual(2);
+    expect(html).toContain('<code>::data[next.date]</code>');
+
+    const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    expect(jsonLd).toMatchObject({
+      '@type': 'Event',
+      startDate: '2027-01-16T10:00:00+00:00',
+      location: { '@type': 'Place', name: 'Hall & Garden' },
+    });
+    expect(p.read('llms.txt')).toContain('Next session: Saturday 16 January.');
+  });
+
+  test('a token that points at nothing blocks the build and names the page', async () => {
+    const p = project({
+      'ofd.config.js': CONFIG,
+      'src/pages/index.md': sitePage('Home', 1, 'We meet on ::data[next.day].'),
+    });
+    const message = await blocked(p);
+    expect(message).toContain('index.md');
+    expect(message).toContain('::data[next.day] points at nothing');
+    expect(message).toContain('next.date');
+  });
+
+  test('`data` has to be an object', async () => {
+    const p = project({
+      'ofd.config.js': `export default { data: ['a'] };\n`,
+      'src/pages/index.md': sitePage('Home', 1),
+    });
+    expect(await blocked(p)).toContain('`data` in');
+  });
+
+  test('notebook entries are not read for tokens', async () => {
+    const p = project({
+      'ofd.config.js': NOTEBOOK_CONFIG,
+      'src/pages/index.md': sitePage('Home', 1),
+      'notes/a.md': entry('a', '', 'Someone wrote ::data[anything] in a note.'),
+    });
+    const result = await p.build();
+    expect(result.skipped).toBe(0);
+    expect(p.read('entries/a/index.html')).toContain('::data[anything]');
+  });
+});
+
+describe('links that lead nowhere', () => {
+  test('are reported, with the page they are on — but do not block the build', async () => {
+    const p = project({
+      'src/pages/index.md': sitePage('Home', 1, 'See [the lamps page](/lamps), [the map](/map.pdf#p2) and [the docs](/docs).'),
+      'src/pages/docs.md': sitePage('Docs', 2, 'Back to the [front door](/). Elsewhere: [example](https://example.org/x).'),
+      'public/map.pdf': '%PDF',
+    });
+    const result = await p.build();
+    const targets = result.brokenLinks.map(b => b.target);
+    expect(targets).toContain('/lamps');
+    expect(targets).not.toContain('/docs');
+    expect(targets).not.toContain('/map.pdf');
+    expect(result.brokenLinks.find(b => b.target === '/lamps').pages).toEqual(['/']);
+    expect(p.has('index.html')).toBe(true);
   });
 });

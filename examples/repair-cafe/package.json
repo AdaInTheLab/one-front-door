@@ -1,0 +1,21 @@
+{
+  "name": "alderbank-repair-cafe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A fictional neighbourhood repair café — the One Front Door example site, with a small local booking desk.",
+  "type": "module",
+  "scripts": {
+    "build": "bun ../../bin/ofd.js build",
+    "dev": "bun ../../bin/ofd.js dev",
+    "audit": "bun ../../bin/ofd.js audit",
+    "start": "bun ../../bin/ofd.js build && bun server.js",
+    "serve": "bun server.js",
+    "reset": "bun scripts/reset.js",
+    "check": "bun scripts/check-site.js",
+    "test": "bun test",
+    "check:browser": "bun scripts/browser-checks.js"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1"
+  }
+}

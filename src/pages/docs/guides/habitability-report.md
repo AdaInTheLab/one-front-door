@@ -5,14 +5,14 @@ heading: "Habitability Report"
 nav:
   label: "Habitability Report"
   order: 13
-description: "The OFD habitability audit runs 10 checks on every page. Understand what it checks, what fails the build, and how to fix it."
+description: "The OFD habitability audit runs 11 checks on every page. Understand what it checks, what fails the build, and how to fix it."
 voice: "warm"
 schema: "WebPage"
 ---
 
 <section id="what-it-is" aria-label="What it is">
 
-Every time you run `bun run build`, OFD audits every rendered page against 10 habitability checks. This isn't a linter. It's a build step. Pages that fail don't ship.
+Every time you run `bun run build`, OFD audits every rendered page against 11 habitability checks. This isn't a linter. It's a build step. Pages that fail don't ship.
 
 The audit produces two things: terminal output during the build (so you can fix issues immediately) and `habitability.json` in the dist folder (a machine-readable record of every check).
 
@@ -20,7 +20,7 @@ The audit produces two things: terminal output during the build (so you can fix 
 
 <section id="the-checks" aria-labelledby="checks-heading">
 
-## The 10 Checks {#checks-heading}
+## The 11 Checks {#checks-heading}
 
 **Errors block the build. Warnings are reported but don't block.**
 
@@ -36,13 +36,17 @@ The audit produces two things: terminal output during the build (so you can fix 
 
 **6. Image Alt Text** (error) — Images must have alt text that's meaningful. Empty alt, "image," "photo," "picture," and "img" all fail. If an image is genuinely decorative, use `alt=""` with `role="presentation"`.
 
-**7. Single H1** (error) — Each page must have exactly one `<h1>`. Zero means the room has no name. More than one means the room is trying to be two rooms.
+**7. Form Labels** (error) — Every field needs a label and every button needs text. An `<input>`, `<select>` or `<textarea>` passes with a `<label for="its-id">`, a `<label>` wrapped around it, or an `aria-label` or `aria-labelledby`. A `<button>` passes with text inside it, an image with `alt`, or an `aria-label`; an `<input type="button">` passes with a `value`. Hidden fields are left alone, and so are `<input type="submit">` and `type="reset"`, which the browser names itself. A `placeholder` or `title` does not count as a label. A field without a name is a door without a sign: a sighted visitor may guess from what is nearby, and nobody else can.
 
-**8. Single Main** (error) — A page can have at most one `<main>`. It's where the room's actual contents are; two of them means a layout and a page both claiming to be the room.
+**8. Single H1** (error) — Each page must have exactly one `<h1>`. Zero means the room has no name. More than one means the room is trying to be two rooms.
 
-**9. Navigation** (error) — The page must have a `<nav>` element containing links. A building without hallways is a collection of disconnected rooms.
+**9. Single Main** (error) — A page can have at most one `<main>`. It's where the room's actual contents are; two of them means a layout and a page both claiming to be the room.
 
-**10. No Inline Styles** (warning) — Inline `style=""` attributes are flagged. Atmosphere belongs in the stylesheet, not embedded in the walls. This is a warning, not an error — sometimes inline styles are pragmatic — but it's a signal that something might be off.
+**10. Navigation** (error) — The page must have a `<nav>` element containing links. A building without hallways is a collection of disconnected rooms.
+
+**11. No Inline Styles** (warning) — Inline `style=""` attributes are flagged. Atmosphere belongs in the stylesheet, not embedded in the walls. This is a warning, not an error — sometimes inline styles are pragmatic — but it's a signal that something might be off.
+
+**A failing check names what failed.** The message lists the elements at fault — `<input name="email" type="email">`, `<section id="intro">` — not only how many there were, so you can find them in the source.
 
 **Traces are audited more gently.** A notebook entry with `type: trace` is raw by design, so its link-text check drops to a warning. In exchange it gets two checks of its own: a trace must carry a `published_at` date (error), and should carry tags (warning).
 
@@ -62,6 +66,7 @@ When all checks pass:
   ✓ no-bare-div: No bare <div> elements found.
   ✓ link-text: All links have descriptive text.
   ✓ image-alt: No images to audit.
+  ✓ form-labels: No form controls to audit.
   ✓ single-h1: Page has exactly one <h1>.
   ✓ single-main: Page has exactly one <main>.
   ✓ navigation: Page has navigation with links.
@@ -127,7 +132,7 @@ The machine-readable report in `dist/habitability.json`:
 }
 ```
 
-Each page records the file it was written to (`output`, or `null` for a notebook entry that failed and was skipped). The report also lists the other files the build generated, under `artifacts`.
+Each page records its source (`file`, relative to the project; content kept in another folder is named by that folder, as in `notes/first.md`, so the report never gives away a path on the build machine) and the file it was written to (`output`, or `null` for a notebook entry that failed and was skipped). The report also lists the other files the build generated, under `artifacts`.
 
 This file is a build artifact — it's regenerated every time. You can use it in CI/CD pipelines, dashboards, or automated monitoring. If your average score drops below a threshold, something changed that shouldn't have.
 

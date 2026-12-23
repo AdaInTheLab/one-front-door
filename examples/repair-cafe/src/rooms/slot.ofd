@@ -1,0 +1,4 @@
+<room element="li" requires="value, inputId, label">
+<input type="radio" name="slot" id="{inputId}" value="{value}" {attrs}>
+<label for="{inputId}">{label} <span class="slot-state">{state}</span></label>
+</room>

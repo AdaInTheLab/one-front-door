@@ -1,0 +1,23 @@
+<room element="article" requires="ref, dateLong, slotLabel">
+<h2 id="booking-confirmed">You’re booked: {dateLong} at {slotLabel}</h2>
+<dl class="ticket">
+<dt>Booking reference</dt>
+<dd><strong class="ticket-ref">{ref}</strong></dd>
+<dt>When</dt>
+<dd>{dateLong} at {slotLabel}. Please arrive by {arriveBy}.</dd>
+<dt>Where</dt>
+<dd>{venueWhere}. <a href="/visit">How to find us</a></dd>
+<dt>Bringing</dt>
+<dd>{itemLabel} — “{details}”</dd>
+<dt>Booked for</dt>
+<dd>{name}</dd>
+</dl>
+<h3 id="what-happens-next">What happens next</h3>
+<ol>
+<li><strong>Keep this page.</strong> Its address is your booking: bookmark it, or write down the reference {ref}. In this demonstration no email is sent. Anyone who has the address or the reference can open this page, so pass it on only to someone coming in your place.</li>
+<li><strong>Get your item ready.</strong> {bring} <a href="{guideHref}">{guideLabel}</a>.</li>
+<li><strong>On the day,</strong> come to {venueRoom} at {venueName} by {arriveBy} and give your name at the welcome table.{doorsNote}</li>
+<li><strong>Sit down with a fixer.</strong> The slot is 30 minutes, and many repairs take less. If yours needs a part, we’ll tell you exactly what to buy.</li>
+<li><strong>Can’t come, or need a different time?</strong> Tell us as soon as you know, so someone else can have the slot. Email <a href="mailto:{email}">{email}</a> at any time, and give your reference, {ref}. The phone, {phone}, is answered on session mornings.</li>
+</ol>
+</room>

@@ -46,10 +46,28 @@ export function generateLlmsTxt(pages, siteConfig) {
     .sort((a, b) =>
       (a.frontmatter.nav?.order ?? 999) - (b.frontmatter.nav?.order ?? 999)
     );
-  for (const page of sitePages) {
+  // Pages that name a nav.parent are listed beneath it, indented — the map
+  // has the same shape as the building. (A parent that isn't in this list
+  // leaves its children at the top level rather than losing them.)
+  const listed = new Set(sitePages.map(p => p.slug));
+  const parentOf = (page) => {
+    const raw = page.mode === 'site' ? page.frontmatter.nav?.parent : null;
+    if (typeof raw !== 'string') return null;
+    const slug = raw.trim().replace(/\/+$/, '') || '/';
+    return listed.has(slug) && slug !== page.slug ? slug : null;
+  };
+  const listPage = (page, depth, trail) => {
     const label = page.frontmatter.nav?.label || page.frontmatter.heading;
     const purpose = page.frontmatter.purpose;
-    lines.push(`- ${page.slug} — ${label}. ${purpose}`);
+    lines.push(`${'  '.repeat(depth)}- ${page.slug} — ${label}. ${purpose}`);
+    if (trail.has(page.slug)) return;
+    const below = new Set(trail).add(page.slug);
+    for (const child of sitePages) {
+      if (parentOf(child) === page.slug) listPage(child, depth + 1, below);
+    }
+  };
+  for (const page of sitePages) {
+    if (!parentOf(page)) listPage(page, 0, new Set());
   }
 
   // Burrows — curated thematic rooms, listed with their ledes so an agent

@@ -53,6 +53,12 @@ bun run audit    # re-audit the HTML already in dist/ (add --verbose for every c
 bun test         # the framework's own test suite
 ```
 
+Those commands build this repository's own documentation site. A project of your own uses the `ofd` command from its own directory — `ofd build`, `ofd dev`, `ofd audit` — or the same thing from a script: `import { build } from 'one-front-door'`.
+
+## A Complete Example
+
+[`examples/repair-cafe`](examples/repair-cafe/) is a whole consumer site built this way: a neighbourhood repair café where a visitor can find the next session, check what's accepted, book a slot and get a confirmation — with a keyboard, a screen reader, a browser with JavaScript switched off, or an agent, through the same pages. It has its own content, layout, rooms and stylesheet, a small booking handler that stays in the example, and the checks and evidence that the journey works. Start with its [README](examples/repair-cafe/README.md).
+
 ## How Content Works
 
 Every page is a Markdown file with required frontmatter:
@@ -73,6 +79,18 @@ Your content here.
 The `purpose` field is the key. Every page has to answer "what is this room for?" before it gets to exist. If the author can't write one sentence about why the page exists, the page doesn't build.
 
 A page with `draft: true` is a room under construction: it is left out of the build and out of every wayfinding file.
+
+A page can sit beneath another one. `nav.parent: "/guides"` takes it out of the main menu, gives it a breadcrumb back up, marks its section in the menu, and lists it under its parent in `llms.txt`. `nav.hidden: true` keeps a page out of the menu without giving it a parent. A page at `src/pages/404.md` becomes `404.html`, the page most hosts serve for an address that doesn't exist; it stays out of the menu and the maps.
+
+## Say It Once
+
+A fact a site states in more than one place — a date, an address, an opening time — goes in `data` in `ofd.config.js`, and pages point at it:
+
+```markdown
+The next session is on ::data[next.date] at ::data[venue.name].
+```
+
+The same token works in frontmatter, including `jsonld`, so the date a visitor reads and the date an agent reads cannot drift apart. A token that points at nothing stops the build and names the closest keys.
 
 ## Rooms, Not Components
 
@@ -96,11 +114,13 @@ Use them in Markdown with the directive syntax:
 
 Two props work on every room: `class` sets the wrapper's class, and `label` becomes its `aria-label` — which is how a `section` room gets the name the audit requires.
 
+A room can also be filled from the site data: `::room[session]{each="sessions"}` renders one room per entry in a list, and `::room[venue]{from="venue"}` renders one from a single entry. A room's own template can hold directives, so a session can lay out its own slots.
+
 A project's own `src/rooms/` is loaded on top of the rooms that ship with the framework, and a project's `src/layouts/default.html` replaces the built-in layout.
 
 ## What the Build Checks
 
-The habitability audit runs 10 checks on every rendered page:
+The habitability audit runs 11 checks on every rendered page:
 
 | Check | Severity | What it catches |
 |-------|----------|----------------|
@@ -110,12 +130,15 @@ The habitability audit runs 10 checks on every rendered page:
 | No bare divs | warning | `<div>` without a `role` attribute |
 | Link text | error | Links that say only "click here", "learn more", "this" — or nothing at all |
 | Image alt text | error | Missing or meaningless alt attributes |
+| Form labels | error | A field with no label, or a button with no text |
 | Single h1 | error | Zero or multiple `<h1>` elements |
 | Single main | error | More than one `<main>` element |
 | Navigation | error | Missing `<nav>` or nav without links |
 | No inline styles | warning | `style=""` attributes in markup |
 
-Errors block the build. Warnings are reported but don't block.
+Errors block the build. Warnings are reported but don't block. A failing check names the elements at fault — `<input name="email">`, not just a count — so the message says what to change.
+
+The build also follows every internal link and warns about one that leads to a page or file it didn't produce. That is a warning, not a failure: the address may be served by something else.
 
 Notebook entries with `type: trace` are raw by design, so they are audited at a relaxed tier: link text drops to a warning, and two trace-only checks are added (a trace must carry a `published_at` date, and should carry tags).
 
@@ -126,7 +149,7 @@ In site mode, one failing page blocks the whole build and nothing is written —
 From your Markdown content, the build automatically produces:
 
 - **`dist/*.html`** — Semantic HTML pages wrapped in your layout
-- **`dist/llms.txt`** — A lobby map for AI agents, generated from all pages' frontmatter
+- **`dist/llms.txt`** — A lobby map for AI agents, generated from all pages' frontmatter, nested the way the pages are
 - **`dist/sitemap.xml`** — Standard sitemap
 - **`dist/rss.xml`** — A feed of notebook entries (only when the site has a notebook)
 - **`dist/habitability.json`** — Audit report with per-page scores and check results
@@ -138,12 +161,17 @@ You never write wayfinding files by hand. They're build artifacts. Pages the bui
 
 ```
 one-front-door/
+├── bin/ofd.js           # The `ofd` command: build, dev, audit
+├── examples/
+│   └── repair-cafe/     # A complete consumer site, with its checks and evidence
 ├── src/
+│   ├── index.js         # What `import … from 'one-front-door'` gives you
 │   ├── pages/           # .md content files with required frontmatter
 │   ├── rooms/           # .ofd semantic components
 │   ├── layouts/         # HTML layout shells
 │   └── lib/             # The framework
 │       ├── schema.js    # Frontmatter validation
+│       ├── data.js      # Site data: ::data[path] tokens
 │       ├── rooms.js     # Room parser and renderer
 │       ├── pipeline.js  # Markdown → HTML content pipeline
 │       ├── audit.js     # Habitability checker (and the `audit` command)

@@ -1,0 +1,7 @@
+<room element="fieldset" requires="id, dateLong">
+<legend id="session-{id}">{dateLong}, {time}</legend>
+<p class="slots-note">{slotsNote}</p>
+<ul class="slots">
+::room[slot]{each="slots"}
+</ul>
+</room>

@@ -1,0 +1,3 @@
+<room element="li" requires="name, fixes">
+<strong>{name}</strong> — {fixes}. {note}
+</room>

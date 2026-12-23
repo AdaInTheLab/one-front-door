@@ -281,7 +281,7 @@ ${intro('Introduction')}
  * themselves (/voices, /burrows, /tags) don't get breadcrumbs — the nav
  * already marks them active.
  */
-function renderBreadcrumbs(trail) {
+export function renderBreadcrumbs(trail) {
   const items = trail
     .map((step, i) => {
       const isLast = i === trail.length - 1;

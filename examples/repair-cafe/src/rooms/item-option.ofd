@@ -1,0 +1,4 @@
+<room element="li" requires="value, inputId, label">
+<input type="radio" name="itemType" id="{inputId}" value="{value}" {attrs}>
+<label for="{inputId}">{label}</label>
+</room>
