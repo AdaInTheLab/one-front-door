@@ -12,8 +12,9 @@ import { readFileSync } from 'fs';
 import matter from 'gray-matter';
 import { Marked } from 'marked';
 import { requireValidFrontmatter, requireValidNotebookFrontmatter } from './schema.js';
-import { renderRoom } from './rooms.js';
-import { renderPointerCard } from './aggregates.js';
+import { renderRoomDirectives } from './rooms.js';
+import { resolveDataTokens, resolveDataDeep } from './data.js';
+import { renderPointerCard, renderBreadcrumbs } from './aggregates.js';
 import { escapeHtml, fillSlots, firstMarkdownHeading } from './util.js';
 
 /**
@@ -78,92 +79,6 @@ function protectCode(content) {
 }
 
 /**
- * Process room directives in markdown content.
- *
- * Syntax in markdown:
- *   ::room[member]{name="Sage" role="The Question Holder" description="..."}
- *
- * Uses a manual parser to handle quoted values that may contain } and other special chars.
- * Must run BEFORE markdown parsing to avoid HTML escaping, and on content
- * whose code has already been protected (see protectCode).
- */
-function processRoomDirectives(content, rooms) {
-  const marker = '::room[';
-  let result = '';
-  let cursor = 0;
-
-  while (cursor < content.length) {
-    const start = content.indexOf(marker, cursor);
-    if (start === -1) {
-      result += content.slice(cursor);
-      break;
-    }
-
-    // Add everything before the directive
-    result += content.slice(cursor, start);
-
-    // Parse room name: ::room[name]
-    const nameStart = start + marker.length;
-    const nameEnd = content.indexOf(']', nameStart);
-    if (nameEnd === -1) {
-      result += marker;
-      cursor = nameStart;
-      continue;
-    }
-    const roomName = content.slice(nameStart, nameEnd);
-
-    // Expect { after ]
-    if (content[nameEnd + 1] !== '{') {
-      result += content.slice(start, nameEnd + 1);
-      cursor = nameEnd + 1;
-      continue;
-    }
-
-    // Parse props block with balanced braces, respecting quotes
-    const propsStart = nameEnd + 2;
-    let i = propsStart;
-    let inQuote = false;
-    while (i < content.length) {
-      if (content[i] === '"' && content[i - 1] !== '\\') {
-        inQuote = !inQuote;
-      } else if (content[i] === '}' && !inQuote) {
-        break;
-      }
-      i++;
-    }
-
-    if (i >= content.length) {
-      // Unclosed directive, pass through
-      result += content.slice(start, propsStart);
-      cursor = propsStart;
-      continue;
-    }
-
-    const propsStr = content.slice(propsStart, i);
-    cursor = i + 1; // skip the closing }
-
-    // Resolve the room
-    const room = rooms.get(roomName);
-    if (!room) {
-      const available = rooms.size > 0 ? [...rooms.keys()].join(', ') : '(none)';
-      throw new Error(`Room "${roomName}" not found. Available rooms: ${available}`);
-    }
-
-    // Parse props from key="value" pairs
-    const props = {};
-    const propRegex = /(\w+)="((?:[^"\\]|\\.)*)"/g;
-    let propMatch;
-    while ((propMatch = propRegex.exec(propsStr)) !== null) {
-      props[propMatch[1]] = propMatch[2].replace(/\\"/g, '"');
-    }
-
-    result += renderRoom(room, props);
-  }
-
-  return result;
-}
-
-/**
  * Process heading ID syntax: ## Heading {#custom-id}
  * Converts to: <h2 id="custom-id">Heading</h2>
  *
@@ -186,16 +101,26 @@ function processHeadingIds(html) {
  * @param {string} filePath - absolute path to the .md file
  * @param {Map} rooms - loaded room components (from rooms.js)
  * @param {string} pagesDir - root content directory for slug derivation
- * @param {object} options - { mode: 'site' | 'notebook', outputPrefix?: string, locale?: string }
+ * @param {object} options - { mode: 'site' | 'notebook', outputPrefix?: string, locale?: string,
+ *   data?: object } — `data` is the site data that ::data[...] tokens and
+ *   data-filled rooms read from (site mode only)
  */
 export function processPage(filePath, rooms, pagesDir, options = {}) {
   const mode = options.mode || 'site';
   const raw = readFileSync(filePath, 'utf-8');
 
   // Step 1: Parse frontmatter
-  const { data, content } = matter(raw);
+  const parsed = matter(raw);
+  const content = parsed.content;
 
-  if (data.draft === true) return null;
+  if (parsed.data.draft === true) return null;
+
+  // Step 1b: Fill in ::data[...] tokens in the frontmatter, so the facts a
+  // page states in its metadata are the same facts it states in its body.
+  // Site mode only: notebook entries are written elsewhere, by other hands,
+  // and never see this site's data.
+  const siteData = mode === 'site' ? options.data : undefined;
+  const data = mode === 'site' ? resolveDataDeep(parsed.data, siteData) : parsed.data;
 
   // Step 2: Validate frontmatter — build fails here if invalid.
   // In notebook mode, the body is also passed so a missing title can be
@@ -232,9 +157,14 @@ export function processPage(filePath, rooms, pagesDir, options = {}) {
   // examples.
   const code = protectCode(body);
 
-  const withRooms = rooms.size > 0
-    ? processRoomDirectives(code.text, rooms)
+  // ::data[...] tokens first, so a room directive's props can use them.
+  const withData = mode === 'site'
+    ? resolveDataTokens(code.text, siteData, { escape: true })
     : code.text;
+
+  const withRooms = rooms.size > 0
+    ? renderRoomDirectives(withData, rooms, { data: siteData })
+    : withData;
 
   // ::feed[name] directives become placeholder HTML comments. Feeds need
   // the full page list to render, which isn't available yet in this
@@ -316,7 +246,10 @@ const DEFAULT_FOOTER =
  * would otherwise break the page. HTML slots (content, footer, custom-head)
  * are inserted as-is.
  *
- * @param {object} page - processed page ({ frontmatter, bodyHtml, slug })
+ * @param {object} page - processed page ({ frontmatter, bodyHtml, slug }).
+ *   Two optional fields come from the build's reading of nav.parent:
+ *   `trail` — [{ href, label }] from the front door down to this page,
+ *   rendered as the breadcrumb; `ancestors` — slugs of the pages above it.
  * @param {string} layoutHtml - layout template with {slot} placeholders
  * @param {Array}  navItems - [{ slug, label }] in display order
  * @param {object} jsonLd - structured data for the page
@@ -344,19 +277,38 @@ export function applyLayout(page, layoutHtml, navItems, jsonLd, site = {}) {
     ? (pageTitle || siteName)
     : `${pageTitle} — ${siteName}`;
 
-  // Build navigation. An item is "current" if the page's slug matches
-  // exactly OR lives beneath it as a descendant — so /voices lights up on
-  // /voices/ada, /burrows/infrastructure lights up Burrows, etc. The root
-  // slug '/' is excluded from section-matching (it'd match everything);
-  // the home link has its own aria-current slot below.
+  // Build navigation. An item is marked when the page's slug matches it
+  // exactly OR the page lives beneath it — by address (/voices lights up on
+  // /voices/ada) or because nav.parent says so. The root slug '/' is
+  // excluded from section-matching (it'd match everything); the home link
+  // has its own aria-current slot below.
+  //
+  // On an authored site page, only the link to the page itself says
+  // aria-current="page"; a section the page sits inside says
+  // aria-current="true". Two links both claiming to be "the current page"
+  // is one too many for someone listening to the nav. Generated pages
+  // (notebook entries, aggregates) keep marking their section as "page",
+  // which is what existing notebook stylesheets select on.
+  const ancestors = page.ancestors instanceof Set ? page.ancestors : new Set();
   const navHtml = navItems.map(item => {
     const base = item.slug;
-    const isCurrent =
-      base !== '/' &&
-      (page.slug === base || page.slug.startsWith(base + '/'));
-    const current = isCurrent ? ' aria-current="page"' : '';
+    const isSelf = base !== '/' && page.slug === base;
+    const isAbove =
+      base !== '/' && !isSelf &&
+      (page.slug.startsWith(base + '/') || ancestors.has(base));
+    const current = isSelf
+      ? ' aria-current="page"'
+      : isAbove
+        ? (page.mode === 'site' ? ' aria-current="true"' : ' aria-current="page"')
+        : '';
     return `<li><a href="${escapeHtml(base)}"${current}>${escapeHtml(item.label)}</a></li>`;
   }).join('\n        ');
+
+  // The breadcrumb: where this page sits, as links back up. Only pages that
+  // declare a nav.parent have one — a top-level page is already in the nav.
+  const breadcrumbs = Array.isArray(page.trail) && page.trail.length > 1
+    ? renderBreadcrumbs(page.trail)
+    : '';
 
   // Feed links only exist when the feed does — a door to /rss.xml on a
   // site that generates no feed is a door that opens onto a wall.
@@ -384,6 +336,7 @@ export function applyLayout(page, layoutHtml, navItems, jsonLd, site = {}) {
     'json-ld': jsonLdText,
     'content': page.bodyHtml,
     'nav-items': navHtml,
+    'breadcrumbs': breadcrumbs,
     'home-current': page.slug === '/' ? ' aria-current="page"' : '',
     'feed-link': feedLink,
     'feed-nav': feedNav,

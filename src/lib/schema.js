@@ -77,6 +77,21 @@ const NAV_FIELDS = {
   }
 };
 
+// Optional nav fields. `parent` places a page beneath another one: it leaves
+// the primary navigation and gets a breadcrumb instead. `hidden` keeps a page
+// out of the primary navigation without giving it a parent — for pages a
+// visitor is sent to rather than browses to.
+const OPTIONAL_NAV_FIELDS = {
+  parent: (val) =>
+    typeof val === 'string' && /^\/(?!\/)/.test(val.trim())
+      ? null
+      : `nav.parent must be the address of the page above this one, starting with "/" (for example "/guides") — got ${JSON.stringify(val)}.`,
+  hidden: (val) =>
+    typeof val === 'boolean'
+      ? null
+      : `nav.hidden must be true or false — got ${JSON.stringify(val)}.`,
+};
+
 // Optional fields don't have to be present — but when they are, they have
 // to be the right shape. `draft: "true"` (a string) would otherwise be
 // silently ignored and publish a page its author meant to hold back.
@@ -109,6 +124,14 @@ export function validateFrontmatter(data, filePath) {
   } else {
     for (const [key, field] of Object.entries(NAV_FIELDS)) {
       const error = field.validate(data.nav[key]);
+      if (error) {
+        errors.push(`[${context}] ${error}`);
+      }
+    }
+    for (const [key, validate] of Object.entries(OPTIONAL_NAV_FIELDS)) {
+      const val = data.nav[key];
+      if (val === undefined || val === null) continue;
+      const error = validate(val);
       if (error) {
         errors.push(`[${context}] ${error}`);
       }

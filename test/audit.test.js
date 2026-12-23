@@ -16,7 +16,7 @@ const check = (html, name, frontmatter = {}) =>
 describe('a habitable page', () => {
   test('passes with a perfect score at Tier A', () => {
     const result = auditHTML(pageWith('<p>Welcome.</p>'), {}, 'test.md');
-    expect(result).toMatchObject({ pass: true, score: 100, tier: 'A', total: 10, passed: 10 });
+    expect(result).toMatchObject({ pass: true, score: 100, tier: 'A', total: 11, passed: 11 });
   });
 });
 
@@ -126,7 +126,7 @@ describe('Tier B (traces)', () => {
 
   test('htmlOnly skips the frontmatter checks but keeps the tier', () => {
     const result = auditHTML(pageWith('<a href="/x">here</a>'), { type: 'trace' }, 'trace.html', { htmlOnly: true });
-    expect(result).toMatchObject({ tier: 'B', total: 10, pass: true });
+    expect(result).toMatchObject({ tier: 'B', total: 11, pass: true });
   });
 });
 
@@ -146,5 +146,56 @@ describe('formatAuditReport', () => {
     expect(report).toContain('✗ bad.md');
     expect(report).toContain('✗ link-text');
     expect(report).toContain('Build blocked');
+  });
+});
+
+describe('form controls', () => {
+  const form = (inner) => pageWith(`<form action="/go" method="post">${inner}</form>`);
+  const labels = (inner) => check(form(inner), 'form-labels');
+
+  test('a page with no form passes', () => {
+    expect(labels('')).toMatchObject({ pass: true, message: 'No form controls to audit.' });
+  });
+
+  test('a field needs a label — and the report names the field', () => {
+    const result = labels('<input type="text" name="visitor"><select name="item"><option>Lamp</option></select><button type="submit">Send</button>');
+    expect(result.pass).toBe(false);
+    expect(result.severity).toBe('error');
+    expect(result.message).toContain('2 form control(s) with no label');
+    expect(result.message).toContain('<input name="visitor">');
+    expect(result.message).toContain('<select name="item">');
+  });
+
+  test('label for, a wrapping label, and aria-label all count', () => {
+    expect(labels('<label for="n">Your name</label><input id="n" name="n">').pass).toBe(true);
+    expect(labels('<label>Your name <input name="n"></label>').pass).toBe(true);
+    expect(labels('<input name="q" aria-label="Search the site">').pass).toBe(true);
+    expect(labels('<p id="hint">Your name</p><textarea name="n" aria-labelledby="hint"></textarea>').pass).toBe(true);
+  });
+
+  test('a label that points elsewhere, or says nothing, does not count', () => {
+    expect(labels('<label for="other">Your name</label><input id="n" name="n">').pass).toBe(false);
+    expect(labels('<label for="n"></label><input id="n" name="n">').pass).toBe(false);
+    expect(labels('<input name="n" placeholder="Your name" title="Your name">').pass).toBe(false);
+  });
+
+  test('a button needs a name; hidden and submit inputs do not need a label', () => {
+    expect(labels('<button type="submit"></button>').pass).toBe(false);
+    expect(labels('<button type="submit"><img src="/go.svg" alt="Send"></button>').pass).toBe(true);
+    expect(labels('<button type="submit" aria-label="Send"></button>').pass).toBe(true);
+    expect(labels('<input type="hidden" name="token" value="x"><input type="submit" value="Send">').pass).toBe(true);
+  });
+
+  test('a commented-out field is not audited', () => {
+    expect(labels('<!-- <input name="later"> -->').pass).toBe(true);
+  });
+});
+
+describe('reports that say what to change', () => {
+  test('image-alt names the image', () => {
+    const result = check(pageWith('<img src="/photos/bench.jpg"><img src="/ok.jpg" alt="Volunteers at the bench">'), 'image-alt');
+    expect(result.pass).toBe(false);
+    expect(result.message).toContain('<img src="/photos/bench.jpg">');
+    expect(result.message).not.toContain('/ok.jpg');
   });
 });

@@ -24,7 +24,7 @@
  */
 
 import {
-  readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, rmSync, rmdirSync
+  readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, rmSync, rmdirSync, statSync
 } from 'fs';
 import { join, dirname, resolve, relative, sep } from 'path';
 import { pathToFileURL } from 'url';
@@ -175,10 +175,141 @@ function formatFailedChecks(checks, indent) {
 }
 
 /**
+ * The page a site shows when an address leads nowhere: src/pages/404.md.
+ * It is written to dist/404.html — the file static hosts look for — and it
+ * is not a destination, so it stays out of the nav, the sitemap, and
+ * llms.txt.
+ */
+function isNotFoundPage(page) {
+  return page.mode === 'site' && page.slug === '/404';
+}
+
+/**
  * Where a page lands, relative to dist/, with forward slashes.
  */
-function outputPathFor(slug) {
+function outputPathFor(page) {
+  if (isNotFoundPage(page)) return '404.html';
+  const slug = page.slug;
   return slug === '/' ? 'index.html' : `${slug.replace(/^\/+/, '')}/index.html`;
+}
+
+/**
+ * The address a page names as its parent, tidied — or null.
+ * Only authored site pages have parents.
+ */
+function parentSlugOf(page) {
+  const raw = page.mode === 'site' && page.frontmatter.nav ? page.frontmatter.nav.parent : null;
+  if (typeof raw !== 'string') return null;
+  const slug = raw.trim().replace(/\/+$/, '');
+  return slug === '' ? '/' : slug;
+}
+
+function navLabelOf(page) {
+  const fm = page.frontmatter || {};
+  return (fm.nav && fm.nav.label) || fm.heading || fm.title || page.slug;
+}
+
+/**
+ * Read nav.parent across the site: give every page that has a parent its
+ * breadcrumb trail (`page.trail`) and the set of pages above it
+ * (`page.ancestors`). Returns the problems found — a parent that doesn't
+ * exist, a page that is its own ancestor — as report lines.
+ */
+function placePagesInTree(pages) {
+  const pageAt = new Map(pages.map(p => [p.slug, p]));
+  const problems = [];
+
+  for (const page of pages) {
+    const parent = parentSlugOf(page);
+    if (!parent) continue;
+
+    const chain = [];
+    const seen = new Set([page.slug]);
+    let cursor = parent;
+    let problem = null;
+    while (cursor) {
+      const above = pageAt.get(cursor);
+      if (!above) {
+        const places = pages
+          .filter(p => p.mode === 'site' && p !== page && !isNotFoundPage(p))
+          .map(p => p.slug)
+          .slice(0, 10);
+        problem = cursor === parent
+          ? `nav.parent is "${parent}", but no page lives there — a room can't hang off a wall that isn't built. ` +
+            `Pages it could sit under: ${places.join(', ') || '(none)'}.`
+          : `nav.parent leads up to "${cursor}", but no page lives there.`;
+        break;
+      }
+      if (seen.has(cursor)) {
+        problem = cursor === page.slug && chain.length === 0
+          ? 'nav.parent points at the page itself — a room can\'t be inside itself.'
+          : `nav.parent goes in a circle (${[page.slug, ...chain.map(p => p.slug), cursor].join(' → ')}).`;
+        break;
+      }
+      seen.add(cursor);
+      chain.push(above);
+      cursor = parentSlugOf(above);
+    }
+
+    if (problem) {
+      problems.push({ filePath: page.filePath, lines: [`✗ [${page.filePath}] ${problem}`] });
+      continue;
+    }
+
+    const up = chain.reverse(); // top of the building first
+    const trail = up.map(p => ({ href: p.slug, label: navLabelOf(p) }));
+    const home = pageAt.get('/');
+    if (home && up[0].slug !== '/') {
+      trail.unshift({ href: '/', label: navLabelOf(home) });
+    }
+    trail.push({ href: page.slug, label: navLabelOf(page) });
+    page.trail = trail;
+    page.ancestors = new Set(up.map(p => p.slug));
+  }
+
+  return problems;
+}
+
+/**
+ * Find links and assets a built page points at inside its own site that
+ * are not in dist/. Returns [{ target, pages }] — one entry per missing
+ * target, with the pages that point at it.
+ */
+function findBrokenLinks(rendered, dist) {
+  const missing = new Map();
+  const known = new Map();
+  const exists = (target) => {
+    if (known.has(target)) return known.get(target);
+    let path;
+    try {
+      path = decodeURIComponent(target);
+    } catch {
+      path = target;
+    }
+    const full = resolve(dist, `.${path}`);
+    const ok =
+      (full === dist || full.startsWith(dist + sep)) &&
+      (
+        (existsSync(full) && (statSync(full).isFile() || existsSync(join(full, 'index.html')))) ||
+        existsSync(`${full}.html`)
+      );
+    known.set(target, ok);
+    return ok;
+  };
+
+  for (const { page, html } of rendered) {
+    const seen = new Set();
+    for (const m of html.matchAll(/<(?:a|link|img|script|source)\b[^>]*?\s(?:href|src)="(\/(?!\/)[^"#?]*)/g)) {
+      const target = m[1];
+      if (seen.has(target)) continue;
+      seen.add(target);
+      if (exists(target)) continue;
+      if (!missing.has(target)) missing.set(target, []);
+      missing.get(target).push(page.slug);
+    }
+  }
+
+  return [...missing.entries()].map(([target, pages]) => ({ target, pages }));
 }
 
 /**
@@ -227,7 +358,7 @@ function readPreviousOutputs(dist) {
  * @param {string} [options.projectRoot] - the project to build (default: cwd).
  *   Owns config, content, public assets, and the dist/ output.
  * @param {boolean} [options.quiet] - suppress progress output
- * @returns {Promise<object>} { dist, written, skipped, drafts, elapsed, watchPaths }
+ * @returns {Promise<object>} { dist, written, skipped, drafts, elapsed, brokenLinks, watchPaths }
  * @throws {BuildError} when the build is blocked
  */
 export async function build(options = {}) {
@@ -264,6 +395,16 @@ export async function build(options = {}) {
   };
   // URLs are built as `${siteUrl}${slug}` — a trailing slash would double up.
   siteConfig.siteUrl = String(siteConfig.siteUrl || '').replace(/\/+$/, '');
+
+  // Site data: the facts pages point at with ::data[...] and fill rooms from.
+  if (siteConfig.data !== undefined && siteConfig.data !== null &&
+      (typeof siteConfig.data !== 'object' || Array.isArray(siteConfig.data))) {
+    throw new BuildError(
+      `\n  ✗ \`data\` in ${CONFIG_PATH} must be an object of named values ` +
+      '(for example { venue: { name: "..." } }).\n'
+    );
+  }
+  const siteData = siteConfig.data || {};
 
   // Step 2: Load rooms and layout
   const rooms = loadAllRooms(projectRoot);
@@ -318,6 +459,7 @@ export async function build(options = {}) {
           mode: root.mode,
           outputPrefix: root.outputPrefix,
           locale: root.locale,
+          data: siteData,
         });
       } catch (err) {
         fail(describePageError(err, filePath));
@@ -472,8 +614,22 @@ export async function build(options = {}) {
 
   // Step 10: Build nav items. Notebook entries do not declare nav — their
   // aggregators (voices/burrows/tags) supply navigation for them.
+  //
+  // A page with a nav.parent sits beneath that page: it leaves the primary
+  // navigation and carries a breadcrumb instead. A page marked nav.hidden,
+  // and the not-found page, stay out of the primary navigation too.
+  const treeProblems = placePagesInTree(pages);
+  if (treeProblems.length > 0) {
+    throw new BuildError(
+      `\nHabitability failure — ${treeProblems.length} page(s) cannot be placed in the building:\n\n` +
+      treeProblems.flatMap(e => e.lines).map(l => `  ${l}`).join('\n') +
+      '\n\n  Build blocked. Nothing was written.\n'
+    );
+  }
+
   const navItems = pages
     .filter(p => p.mode !== 'notebook' && p.frontmatter.nav)
+    .filter(p => !parentSlugOf(p) && p.frontmatter.nav.hidden !== true && !isNotFoundPage(p))
     .sort((a, b) => (a.frontmatter.nav.order ?? 999) - (b.frontmatter.nav.order ?? 999))
     .map(p => ({
       slug: p.slug,
@@ -500,7 +656,7 @@ export async function build(options = {}) {
       continue;
     }
 
-    const output = outputPathFor(page.slug);
+    const output = outputPathFor(page);
     auditResults.push({ ...audit, slug: page.slug, output });
     rendered.push({ page, html, output });
   }
@@ -536,7 +692,8 @@ export async function build(options = {}) {
 
   // Step 13: Generate wayfinding artifacts — from the pages that were
   // actually written, so the lobby map never lists a room that isn't there.
-  const writtenPages = rendered.map(r => r.page);
+  // The not-found page is written, but it is not somewhere to send anyone.
+  const writtenPages = rendered.map(r => r.page).filter(p => !isNotFoundPage(p));
   const artifacts = ['llms.txt', 'sitemap.xml', 'habitability.json'];
 
   writeFileSync(join(DIST, 'llms.txt'), generateLlmsTxt(writtenPages, siteConfig), 'utf-8');
@@ -615,6 +772,20 @@ export async function build(options = {}) {
     }
   }
 
+  // Step 17: Look for doors that open onto a wall — links and assets that
+  // point inside this site at something that isn't in dist/. This is a
+  // warning, not a gate: a site may be served alongside routes the build
+  // can't see.
+  const brokenLinks = findBrokenLinks(rendered, DIST);
+  if (brokenLinks.length > 0) {
+    log(`\n  ⚠ ${brokenLinks.length} address(es) are linked to but not built:`);
+    for (const { target, pages: from } of brokenLinks.slice(0, 15)) {
+      const where = from.length === 1 ? from[0] : `${from[0]} and ${from.length - 1} more page(s)`;
+      log(`    ${target}  ← linked from ${where}`);
+    }
+    if (brokenLinks.length > 15) log(`    … and ${brokenLinks.length - 15} more`);
+  }
+
   // Done. Summary + timing.
   const elapsed = Date.now() - startTime;
   const skipped = notebookErrors.length + notebookAuditFailures.length;
@@ -650,11 +821,17 @@ export async function build(options = {}) {
     skipped,
     drafts,
     elapsed,
+    brokenLinks,
     watchPaths: [...new Set(watchPaths)],
   };
 }
 
-if (import.meta.main) {
+/**
+ * The `build` command: build the project in the current directory and exit
+ * 1 if the build is blocked. Shared by `bun src/lib/build.js` and
+ * `ofd build`.
+ */
+export async function runBuildCli() {
   try {
     const result = await build();
     // When run as a child of the dev server, tell it what to watch.
@@ -669,3 +846,14 @@ if (import.meta.main) {
     throw err;
   }
 }
+
+/**
+ * Every room a project can use: the framework's built-in rooms with the
+ * project's own src/rooms/ layered on top. For code that renders rooms
+ * outside a build — see renderRooms in src/index.js.
+ */
+export function loadProjectRooms(projectRoot = process.cwd()) {
+  return loadAllRooms(resolve(projectRoot));
+}
+
+if (import.meta.main) await runBuildCli();

@@ -245,8 +245,11 @@ async function main() {
         const filePath = resolveRequestPath(url.pathname);
 
         if (!filePath) {
+          // The site's own not-found page (src/pages/404.md) if it built
+          // one; otherwise the dev server's.
+          const own = join(DIST, '404.html');
           return new Response(
-            renderNotFound(url.pathname),
+            existsSync(own) ? readFileSync(own) : renderNotFound(url.pathname),
             { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
           );
         }

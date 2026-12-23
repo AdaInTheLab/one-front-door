@@ -80,6 +80,11 @@ export function auditHTML(html, frontmatter, filePath, options = {}) {
   //    for both tiers — accessibility is part of "safe legibility."
   checks.push(checkImageAlt(html, context));
 
+  // 6b. Every form control has a label, every button a name — for both
+  //     tiers. A field nobody can name is a field only some visitors can
+  //     fill in.
+  checks.push(checkFormLabels(html, context));
+
   // --- Wayfinding Layer --- (applies to both tiers)
 
   // 7. Page has a single <h1>
@@ -287,7 +292,105 @@ function checkImageAlt(html, ctx) {
     pass,
     message: pass
       ? 'All images have meaningful alt text.'
-      : `${bad.length} image(s) with missing or meaningless alt text.`,
+      : `${bad.length} image(s) with missing or meaningless alt text: ${listTags(bad.map(m => m[0]), ['src'])} — ` +
+        'say what each one shows in its alt attribute.',
+    severity: 'error'
+  };
+}
+
+/**
+ * Describe a tag briefly enough to find it in the source: its name plus the
+ * first of the given attributes it has. `<input name="email">`.
+ */
+function describeTag(tag, attrs) {
+  const name = (tag.match(/^<\s*([a-zA-Z0-9-]+)/) || [])[1] || 'element';
+  for (const attr of attrs) {
+    const m = tag.match(new RegExp(`\\s${attr}="([^"]*)"`));
+    if (m && m[1].trim() !== '') return `<${name} ${attr}="${m[1]}">`;
+  }
+  return `<${name}>`;
+}
+
+function listTags(tags, attrs, limit = 4) {
+  const shown = tags.slice(0, limit).map(t => describeTag(t, attrs));
+  const more = tags.length > limit ? `, and ${tags.length - limit} more` : '';
+  return shown.join(', ') + more;
+}
+
+function attrValue(tag, attr) {
+  const m = tag.match(new RegExp(`\\s${attr}="([^"]*)"`));
+  return m ? m[1] : null;
+}
+
+/**
+ * Every form control needs an accessible name:
+ *
+ *   input / select / textarea — a <label for="its-id">, a <label> wrapped
+ *     around it, or an aria-label / aria-labelledby
+ *   button — text inside it, or an aria-label / aria-labelledby
+ *
+ * Placeholders and title attributes don't count: one disappears as soon as
+ * typing starts, the other is never read out by some screen readers.
+ */
+function checkFormLabels(html, ctx) {
+  const visible = html.replace(/<!--[\s\S]*?-->/g, '');
+  const NAMELESS_OK = new Set(['hidden', 'submit', 'reset']);
+
+  // Text of every <label for="...">, by the id it points at.
+  const labelFor = new Map();
+  for (const m of visible.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/g)) {
+    const target = attrValue(`<label${m[1]}>`, 'for');
+    const text = m[2].replace(/<[^>]+>/g, '').trim();
+    if (target && text) labelFor.set(target, text);
+  }
+  // Where <label> elements with text start and end, for wrapped controls.
+  const labelRanges = [...visible.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/g)]
+    .filter(m => m[1].replace(/<[^>]+>/g, '').trim() !== '')
+    .map(m => [m.index, m.index + m[0].length]);
+
+  const named = (tag) =>
+    (attrValue(tag, 'aria-label') || '').trim() !== '' ||
+    (attrValue(tag, 'aria-labelledby') || '').trim() !== '';
+
+  const unlabeled = [];
+  let total = 0;
+
+  for (const m of visible.matchAll(/<(input|select|textarea)\b[^>]*>/g)) {
+    const tag = m[0];
+    const type = (attrValue(tag, 'type') || 'text').toLowerCase();
+    if (m[1] === 'input' && NAMELESS_OK.has(type)) continue;
+    total++;
+    if (named(tag)) continue;
+    if (m[1] === 'input' && type === 'button' && (attrValue(tag, 'value') || '').trim() !== '') continue;
+    if (m[1] === 'input' && type === 'image' && (attrValue(tag, 'alt') || '').trim() !== '') continue;
+    const id = attrValue(tag, 'id');
+    if (id && labelFor.has(id)) continue;
+    if (labelRanges.some(([from, to]) => m.index > from && m.index < to)) continue;
+    unlabeled.push(tag);
+  }
+
+  for (const m of visible.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)) {
+    total++;
+    const tag = m[0].slice(0, m[0].indexOf('>') + 1);
+    if (named(tag)) continue;
+    const text = m[1].replace(/<[^>]+>/g, '').trim();
+    const imgAlt = /<img\b[^>]*\salt="\s*[^"\s][^"]*"/.test(m[1]);
+    if (text !== '' || imgAlt) continue;
+    unlabeled.push(tag);
+  }
+
+  if (total === 0) {
+    return { name: 'form-labels', pass: true, message: 'No form controls to audit.', severity: 'error' };
+  }
+
+  const pass = unlabeled.length === 0;
+  return {
+    name: 'form-labels',
+    pass,
+    message: pass
+      ? 'Every form control has a label.'
+      : `${unlabeled.length} form control(s) with no label: ${listTags(unlabeled, ['name', 'id', 'type'])} — ` +
+        'give each field a <label for="its-id">, and each button some text. A field without a name is a door without a sign.',
     severity: 'error'
   };
 }
@@ -435,9 +538,13 @@ export function auditDist(distDir) {
   });
 }
 
-if (import.meta.main) {
+/**
+ * The `audit` command: audit the built pages in ./dist and exit 1 if any
+ * of them fails. Shared by `bun src/lib/audit.js` and `ofd audit`.
+ */
+export function runAuditCli(argv = process.argv.slice(2)) {
   const dist = join(process.cwd(), 'dist');
-  const verbose = process.argv.includes('--verbose') || process.argv.includes('-v');
+  const verbose = argv.includes('--verbose') || argv.includes('-v');
 
   if (!existsSync(dist)) {
     console.error(`\n  ✗ No dist/ directory at ${dist}. Run the build first.\n`);
@@ -455,3 +562,5 @@ if (import.meta.main) {
   console.log('');
   process.exit(results.every(r => r.pass) ? 0 : 1);
 }
+
+if (import.meta.main) runAuditCli();
