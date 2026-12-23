@@ -27,7 +27,7 @@ Run every command from `examples/repair-cafe`.
    Select-String -Path src\pages\*.md, src\pages\*\*.md -Pattern "Garden Room", "Weir Lane", "Community Hall"
    ```
 
-   Each line it prints is a sentence somebody typed. Lines that contain `::data[` are already reading the seed and need no change.
+   Each line it prints is a sentence somebody typed. With the site as it ships, that is the two lines of directions in `visit.md`, plus a sentence in `cannot-accept.md` about community halls in general. A line that also contains `::data[` is already reading the seed there.
 
 4. Build, then check:
 
@@ -83,18 +83,20 @@ After a build, these files in `dist/` are what a search engine, a calendar or an
 | File | Look for |
 | --- | --- |
 | `dist/sessions/index.html` | A card for each date, with the room and address. |
-| `dist/llms.txt` | The café’s description, and every page listed under its section. |
-| `dist/sitemap.xml` | One `<loc>` for each page. Thirteen pages; `404.html` is left out on purpose. |
+| `dist/llms.txt` | The café’s description with the next date and the hall’s name, and every page listed under its section. |
+| `dist/sitemap.xml` | One `<loc>` for each page: twelve of them. The thirteenth page, `404.html`, is left out on purpose. |
 | `dist/index.html` | Near the top, a `<script type="application/ld+json">` block. The home page’s holds the next session as an `Event` with `startDate`, `endDate` and the `location`. `dist/sessions/index.html` holds every session. |
 | `dist/habitability.json` | Every page with its score and the eleven checks. `summary.passed` equals `summary.total`. |
 
 To see them without opening files:
 
 ```powershell
-Select-String -Path dist\index.html, dist\sessions\index.html, dist\llms.txt -Pattern "Reading Room", "2027-02-20" | Select-Object -First 12
+Select-String -Path dist\index.html, dist\sessions\index.html, dist\llms.txt -Pattern "Millrace Library", "2027-02-20" | Select-Object -First 12
 ```
 
-`bun run check` makes the same comparison for every page, and `bun test` runs it against a fresh build.
+`bun run check` makes the same comparison for every page, and `bun test` runs it against a fresh build. Both read the venue from the seed, so they keep passing after a move.
+
+`bun run check:browser` is different: its journeys book particular times on 16 January and 6 February. It still passes after a venue change or an added date. If you remove or renumber those two dates, change the journeys in `scripts/browser-checks.js` to match.
 
 ## What is not in the seed
 

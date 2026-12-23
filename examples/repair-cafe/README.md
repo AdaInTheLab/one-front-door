@@ -121,10 +121,23 @@ repair-cafe/
 
 ## Use it as a starter
 
-Copy this folder somewhere of your own, then:
+Copy this folder somewhere of your own (you can leave `docs/` behind), then:
 
-1. Add the framework as a dependency of the copy.
+1. Add the framework as a dependency of the copy. Until it is published to a registry, pack it from a checkout and add the file. In the framework’s folder:
+
+   ```bash
+   bun pm pack
+   ```
+
+   Then, in your copy, with the path to the file that made:
+
+   ```bash
+   bun add ../one-front-door/one-front-door-0.1.0.tgz
+   ```
+
 2. In `package.json`, change `bun ../../bin/ofd.js` to `ofd` in the four scripts that use it.
 3. Make `lib/framework.js` one line: `export * from 'one-front-door';`
 
-Then change `data/seed.json`, `ofd.config.js` and the pages to be about your own place.
+`bun run build`, `bun run start`, `bun test`, `bun run check` and `bun run audit` then work as they do here.
+
+Then change `data/seed.json`, `ofd.config.js` and the pages to be about your own place. [Looking after the site](docs/AUTHORING.md) shows where each fact lives.

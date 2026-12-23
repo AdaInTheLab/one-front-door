@@ -4,3 +4,6 @@ dist/
 .claude/
 bun.lockb
 *.log
+
+# Packed copies of the framework (bun pm pack)
+*.tgz
