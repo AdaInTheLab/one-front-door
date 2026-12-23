@@ -12,7 +12,7 @@ schema: "WebPage"
 
 <section id="file-format" aria-label="File format">
 
-Room files live in `src/rooms/` with the `.ofd` extension. Each file defines one room component.
+Room files live in `src/rooms/` with the `.ofd` extension. Each file defines one room component. The rooms that ship with the framework are always available; a project's own `src/rooms/` is loaded on top of them.
 
 </section>
 
@@ -34,7 +34,7 @@ Any other value — including `div` and `span` — causes a parse error.
 
 **`requires`** (optional) — Comma-separated list of required prop names. If omitted, the room accepts any props but requires none.
 
-**Template** — HTML content between the `<room>` tags. Supports `{propName}` placeholders that are replaced with prop values at render time.
+**Template** — HTML content between the `<room>` tags. Supports `{propName}` placeholders that are replaced with prop values at render time. A placeholder for a prop that isn't required and wasn't given renders as nothing.
 
 </section>
 
@@ -53,6 +53,8 @@ Rooms are invoked in markdown with the directive format:
 - Values must be quoted with double quotes.
 - Escaped quotes within values: `\"`.
 - Props are parsed before markdown rendering to avoid HTML escaping issues.
+- Prop values are written into the template as-is, so they can contain HTML.
+- A directive inside a code block or inline code is left alone — which is how this page can show you one.
 
 </section>
 
@@ -69,12 +71,14 @@ When a room is rendered:
 3. The result is wrapped in the declared element:
 
 ```html
-<ELEMENT class="OPTIONAL_CLASS">
+<ELEMENT class="OPTIONAL_CLASS" aria-label="OPTIONAL_LABEL">
   RENDERED_TEMPLATE
 </ELEMENT>
 ```
 
 4. If a `class` prop is provided (even if not in `requires`), it's added to the wrapper element.
+
+5. If a `label` prop is provided, it becomes the wrapper's `aria-label`. A room whose element is `section` needs one to pass the audit.
 
 </section>
 
@@ -84,7 +88,7 @@ When a room is rendered:
 
 **Room not found:**
 *"Room 'name' not found. Available rooms: member, work-layer."*
-The directive references a room that doesn't exist in `src/rooms/`.
+The directive references a room that doesn't exist in the framework or in the project's `src/rooms/`. The build error names the page that asked for it.
 
 **Non-semantic element:**
 *"Room element 'div' is not semantic. Allowed: article, section, ... A room must be a real thing, not a container."*
@@ -104,9 +108,9 @@ The `.ofd` file doesn't match the expected format.
 
 ## Room Loading {#loading-heading}
 
-All `.ofd` files in `src/rooms/` are loaded at build start. The room name is derived from the filename: `member.ofd` becomes room `member`.
+All `.ofd` files are loaded at build start: first the framework's own rooms, then the project's `src/rooms/`. The room name is derived from the filename: `member.ofd` becomes room `member`. A project room with the same name as a framework room replaces it.
 
-If no `src/rooms/` directory exists, the build continues without rooms. Rooms are optional — pages can be pure markdown.
+If a project has no `src/rooms/` directory, it still has the framework's rooms. Rooms are optional — pages can be pure markdown.
 
 Room directives are processed *before* markdown parsing. This means room output can contain HTML that interacts correctly with the markdown renderer.
 

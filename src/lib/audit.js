@@ -24,14 +24,32 @@
  *                     least one tag (warning, per Luna's "lightly tagged").
  *
  * Tier is auto-detected from frontmatter.type. No caller changes needed.
+ *
+ * ─── Command line ─────────────────────────────────────────────────────
+ *
+ *   bun run audit              # audit every .html file already in dist/
+ *   bun run audit -- --verbose # also list the checks that passed
+ *
+ * Exits 1 if any page fails an error-level check.
  */
+
+import { existsSync, readFileSync, readdirSync } from 'fs';
+import { join, relative } from 'path';
 
 /**
  * Audit a rendered HTML string for habitability compliance.
  * Returns { pass, score, tier, total, passed, checks, filePath }
  * where Check is { name, pass, message, severity }.
+ *
+ * @param {string} html - the full rendered page
+ * @param {object} [frontmatter] - the page's frontmatter (selects the tier)
+ * @param {string} [filePath] - used to identify the page in reports
+ * @param {object} [options]
+ * @param {boolean} [options.htmlOnly] - skip checks that read frontmatter
+ *   rather than HTML. Used when auditing built files, where only the tier
+ *   is known.
  */
-export function auditHTML(html, frontmatter, filePath) {
+export function auditHTML(html, frontmatter, filePath, options = {}) {
   const checks = [];
   const context = filePath || 'unknown';
   const isTrace = Boolean(frontmatter && frontmatter.type === 'trace');
@@ -81,7 +99,7 @@ export function auditHTML(html, frontmatter, filePath) {
   // --- Tier B (trace) frontmatter checks ---
   //
   // Luna's safe-legibility floor, applied only to traces.
-  if (isTrace) {
+  if (isTrace && !options.htmlOnly) {
     checks.push(checkTraceTimestamped(frontmatter, context));
     checks.push(checkTraceTagged(frontmatter, context));
   }
@@ -118,9 +136,11 @@ function checkSemanticStructure(html, ctx) {
 }
 
 function checkSectionLabels(html, ctx) {
-  const sectionRegex = /<section(?![^>]*aria-label)(?![^>]*aria-labelledby)[^>]*>/g;
-  const unlabeled = html.match(sectionRegex);
-  const pass = !unlabeled || unlabeled.length === 0;
+  // A label only counts if it says something: aria-label="" names nothing.
+  const sections = html.match(/<section\b[^>]*>/gi) || [];
+  const labeled = /\baria-label(?:ledby)?\s*=\s*(["'])\s*[^\s"'][^"']*\1/i;
+  const unlabeled = sections.filter(tag => !labeled.test(tag));
+  const pass = unlabeled.length === 0;
   return {
     name: 'section-labels',
     pass,
@@ -162,16 +182,61 @@ function checkNoBareDiv(html, ctx) {
   };
 }
 
+// Link text that tells a reader nothing about where the door leads.
+const MYSTERY_MEAT = new Set(['click here', 'learn more', 'read more', 'here', 'link', 'this']);
+
+/**
+ * Reduce a link's inner HTML to the text a reader actually gets: nested
+ * markup is unwrapped, images contribute their alt text, and OFD's own
+ * external-link mark (↗) is dropped — it's a sign on the door, not the
+ * door's name.
+ */
+function linkTextOf(innerHtml) {
+  return innerHtml
+    .replace(/<span class="external"[^>]*>[\s\S]*?<\/span>/gi, '')
+    .replace(/<img\b[^>]*?\balt="([^"]*)"[^>]*>/gi, ' $1 ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&[#\w]+;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function checkLinkText(html, ctx, severity = 'error') {
-  const mysteryMeat = /<a[^>]*>(?:\s*)(click here|learn more|read more|here|link|this)(?:\s*)<\/a>/gi;
-  const matches = html.match(mysteryMeat);
-  const pass = !matches || matches.length === 0;
+  const mystery = [];
+  let unnamed = 0;
+
+  for (const [, attrs, inner] of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    if (!/\bhref\s*=/i.test(attrs)) continue; // a named anchor, not a link
+
+    const text = linkTextOf(inner);
+    if (text === '') {
+      // No readable text at all. An aria-label still gives the link a name.
+      if (!/\baria-label(?:ledby)?\s*=\s*(["'])\s*[^\s"'][^"']*\1/i.test(attrs)) unnamed++;
+      continue;
+    }
+
+    // Compare without surrounding punctuation, so "here." and "Read more »"
+    // are recognized for what they are.
+    const bare = text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    if (MYSTERY_MEAT.has(bare)) mystery.push(text);
+  }
+
+  const problems = [];
+  if (mystery.length > 0) {
+    const quoted = [...new Set(mystery)].map(t => `"${t}"`).join(', ');
+    problems.push(`${mystery.length} mystery-meat link(s) found (${quoted})`);
+  }
+  if (unnamed > 0) {
+    problems.push(`${unnamed} link(s) with no text at all`);
+  }
+
+  const pass = problems.length === 0;
   return {
     name: 'link-text',
     pass,
     message: pass
       ? 'All links have descriptive text.'
-      : `${matches.length} mystery-meat link(s) found — doors need signs.`,
+      : `${problems.join('; ')} — doors need signs.`,
     severity
   };
 }
@@ -293,15 +358,26 @@ function checkNoInlineStyles(html, ctx) {
 
 /**
  * Format audit results for terminal output.
+ *
+ * @param {Array} results - auditHTML results
+ * @param {object} [options]
+ * @param {boolean} [options.problemsOnly] - list only the checks that did
+ *   not pass, and only the pages that have any. Keeps a large site's report
+ *   readable.
  */
-export function formatAuditReport(results) {
+export function formatAuditReport(results, options = {}) {
   const lines = [];
 
   for (const result of results) {
+    const checks = options.problemsOnly
+      ? result.checks.filter(c => !c.pass)
+      : result.checks;
+    if (options.problemsOnly && checks.length === 0) continue;
+
     const icon = result.pass ? '✓' : '✗';
     lines.push(`\n${icon} ${result.filePath} — ${result.score}%`);
 
-    for (const check of result.checks) {
+    for (const check of checks) {
       const mark = check.pass ? '  ✓' : check.severity === 'error' ? '  ✗' : '  ⚠';
       lines.push(`${mark} ${check.name}: ${check.message}`);
     }
@@ -315,4 +391,67 @@ export function formatAuditReport(results) {
   );
 
   return lines.join('\n');
+}
+
+// ─── Auditing built output ──────────────────────────────────────────────
+
+function findHtmlFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...findHtmlFiles(full));
+    else if (entry.name.endsWith('.html')) out.push(full);
+  }
+  return out.sort();
+}
+
+/**
+ * Audit every .html file in a built dist/ directory — everything that is
+ * about to ship, including any static HTML copied in from public/.
+ *
+ * Pages the build audited at Tier B (traces) are audited at Tier B here
+ * too; the tier is read from dist/habitability.json when it's present.
+ *
+ * Returns an array of auditHTML results, with filePath relative to distDir.
+ */
+export function auditDist(distDir) {
+  const tiers = new Map();
+  const reportPath = join(distDir, 'habitability.json');
+  if (existsSync(reportPath)) {
+    try {
+      const report = JSON.parse(readFileSync(reportPath, 'utf-8'));
+      for (const page of report.pages || []) {
+        if (page.output) tiers.set(page.output, page.tier);
+      }
+    } catch {
+      // An unreadable report just means every page is audited at Tier A.
+    }
+  }
+
+  return findHtmlFiles(distDir).map(file => {
+    const rel = relative(distDir, file).replace(/\\/g, '/');
+    const frontmatter = tiers.get(rel) === 'B' ? { type: 'trace' } : {};
+    return auditHTML(readFileSync(file, 'utf-8'), frontmatter, rel, { htmlOnly: true });
+  });
+}
+
+if (import.meta.main) {
+  const dist = join(process.cwd(), 'dist');
+  const verbose = process.argv.includes('--verbose') || process.argv.includes('-v');
+
+  if (!existsSync(dist)) {
+    console.error(`\n  ✗ No dist/ directory at ${dist}. Run the build first.\n`);
+    process.exit(1);
+  }
+
+  const results = auditDist(dist);
+  if (results.length === 0) {
+    console.error(`\n  ✗ No .html files found in ${dist}.\n`);
+    process.exit(1);
+  }
+
+  console.log(`\n▸ One Front Door — Auditing ${results.length} page(s) in dist/`);
+  console.log(formatAuditReport(results, { problemsOnly: !verbose }));
+  console.log('');
+  process.exit(results.every(r => r.pass) ? 0 : 1);
 }

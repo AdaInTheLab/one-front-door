@@ -13,6 +13,7 @@
 
 import { readFileSync, readdirSync } from 'fs';
 import { join, basename } from 'path';
+import { escapeHtml } from './util.js';
 
 // Semantic elements that rooms are allowed to use as their root.
 // No <div>, no <span>. Every room is a real thing.
@@ -60,10 +61,19 @@ export function parseRoom(content, filePath) {
 
 /**
  * Render a room with provided props.
+ *
+ * Two props are special, and apply to the room's wrapper element:
+ *   class — added as the wrapper's class attribute
+ *   label — added as the wrapper's aria-label (a `section` room needs one
+ *           to pass the audit: a room needs a name)
+ *
+ * Prop values are inserted into the template as written — they may contain
+ * HTML. Placeholders for props that weren't provided (and aren't required)
+ * render as nothing.
  */
 export function renderRoom(room, props) {
   // Validate all required props are present
-  const missing = room.requires.filter(key => !(key in props));
+  const missing = room.requires.filter(key => !Object.hasOwn(props, key));
   if (missing.length > 0) {
     throw new Error(
       `Room "${room.name}" requires: ${missing.join(', ')}. ` +
@@ -71,23 +81,27 @@ export function renderRoom(room, props) {
     );
   }
 
-  // Replace {prop} placeholders in the template
-  let html = room.template;
-  for (const [key, value] of Object.entries(props)) {
-    html = html.replaceAll(`{${key}}`, value);
-  }
+  // Replace {prop} placeholders in the template, in a single pass — a prop
+  // value containing `{other}` or `$&` is inserted literally.
+  const html = room.template.replace(/\{(\w+)\}/g, (_, key) =>
+    Object.hasOwn(props, key) ? props[key] : ''
+  );
 
   // Wrap in the semantic element
-  const classAttr = props.class ? ` class="${props.class}"` : '';
-  return `<${room.element}${classAttr}>\n${html}\n</${room.element}>`;
+  const classAttr = props.class ? ` class="${escapeHtml(props.class)}"` : '';
+  const labelAttr = props.label ? ` aria-label="${escapeHtml(props.label)}"` : '';
+  return `<${room.element}${classAttr}${labelAttr}>\n${html}\n</${room.element}>`;
 }
 
 /**
  * Load all rooms from a directory.
  * Returns a Map of room name -> room definition.
+ *
+ * Pass an existing Map as `into` to layer one directory over another —
+ * rooms loaded later replace earlier rooms of the same name.
  */
-export function loadRooms(roomsDir) {
-  const rooms = new Map();
+export function loadRooms(roomsDir, into = new Map()) {
+  const rooms = into;
 
   let files;
   try {

@@ -14,7 +14,7 @@ schema: "WebPage"
 
 By the end of this guide, you'll have a single page that:
 
-- Passes the 9-point habitability audit
+- Passes the 10-point habitability audit
 - Generates `llms.txt`, `sitemap.xml`, and `habitability.json` automatically
 - Produces semantic HTML with embedded JSON-LD
 - Works without JavaScript, works without CSS, works for every mind

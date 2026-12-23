@@ -6,28 +6,13 @@
  * not a manual file.
  */
 
-/**
- * Normalize a date-ish frontmatter value to an ISO-like string.
- * gray-matter's YAML parser converts bare `published_at: 2026-02-08` entries
- * to JS Date objects; this collapses those back to comparable strings.
- */
-function toDateString(value) {
-  if (!value) return '';
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-  return String(value);
-}
+import { escapeHtml as xmlEsc, toDateString, authorNames, authorDisplay } from './util.js';
 
 /**
- * Coerce an author field into a display string. HPL content uses three
- * shapes historically: plain string ("Sage"), array (["Ada", "Sage"]), or
- * object ({ kind: "ai", name: "Sage" }). Handle all three.
+ * A page's absolute URL. The front door is the bare site URL.
  */
-function authorDisplay(value) {
-  if (!value) return 'unknown';
-  if (typeof value === 'string') return value;
-  if (Array.isArray(value)) return value.map(authorDisplay).join(' + ');
-  if (typeof value === 'object' && value.name) return String(value.name);
-  return String(value);
+function pageUrl(page, siteUrl) {
+  return `${siteUrl}${page.slug === '/' ? '' : page.slug}`;
 }
 
 /**
@@ -47,8 +32,9 @@ export function generateLlmsTxt(pages, siteConfig) {
   lines.push('## What This Place Is');
   lines.push('');
   const index = pages.find(p => p.slug === '/');
-  if (index) {
-    lines.push(index.frontmatter.purpose);
+  const indexPurpose = index && (index.frontmatter.purpose || index.frontmatter.summary);
+  if (indexPurpose) {
+    lines.push(indexPurpose);
   }
   lines.push('');
 
@@ -93,7 +79,7 @@ export function generateLlmsTxt(pages, siteConfig) {
     lines.push('');
     for (const page of notebookPages) {
       const title = page.frontmatter.title || page.frontmatter.heading || '(untitled)';
-      const author = authorDisplay(page.frontmatter.author);
+      const author = authorDisplay(page.frontmatter.author, 'unknown');
       const type = page.frontmatter.type || 'entry';
       const dateStr = toDateString(page.frontmatter.published_at);
       const date = dateStr ? ` (${dateStr})` : '';
@@ -129,17 +115,6 @@ export function generateLlmsTxt(pages, siteConfig) {
   lines.push('');
 
   return lines.join('\n');
-}
-
-/**
- * Minimal XML escape for text nodes and attribute values.
- */
-function xmlEsc(s) {
-  return String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 /**
@@ -187,7 +162,7 @@ export function generateRssFeed(pages, siteConfig, limit = 50) {
   const items = notebookPages.map(page => {
     const fm = page.frontmatter;
     const title = fm.title || fm.heading || '(untitled)';
-    const author = authorDisplay(fm.author);
+    const author = authorDisplay(fm.author, 'unknown');
     // External-canonical entries point at their true home.
     const link = fm.external_canonical === true && fm.canonical_url
       ? fm.canonical_url
@@ -244,7 +219,7 @@ export function generateJsonLd(page, siteConfig) {
     '@type': fm.schema || defaultType,
     'name': name,
     'description': description,
-    'url': `${siteUrl}${page.slug === '/' ? '' : page.slug}`,
+    'url': pageUrl(page, siteUrl),
     'isPartOf': {
       '@type': 'WebSite',
       'name': siteName,
@@ -255,11 +230,7 @@ export function generateJsonLd(page, siteConfig) {
   // Notebook entries carry authorship & publication metadata.
   if (isNotebook) {
     if (fm.author) {
-      const authors = Array.isArray(fm.author) ? fm.author : [fm.author];
-      base.author = authors.map(a => ({
-        '@type': 'Person',
-        name: typeof a === 'string' ? a : (a && a.name) ? String(a.name) : String(a),
-      }));
+      base.author = authorNames(fm.author).map(name => ({ '@type': 'Person', name }));
     }
     if (fm.published_at) base.datePublished = toDateString(fm.published_at);
     if (fm.tags && Array.isArray(fm.tags)) base.keywords = fm.tags.join(', ');
@@ -279,8 +250,7 @@ export function generateJsonLd(page, siteConfig) {
 export function generateSitemap(pages, siteConfig) {
   const { siteUrl } = siteConfig;
   const urls = pages.map(page => {
-    const loc = `${siteUrl}${page.slug === '/' ? '' : page.slug}`;
-    return `  <url>\n    <loc>${loc}</loc>\n  </url>`;
+    return `  <url>\n    <loc>${xmlEsc(pageUrl(page, siteUrl))}</loc>\n  </url>`;
   });
 
   return `<?xml version="1.0" encoding="UTF-8"?>

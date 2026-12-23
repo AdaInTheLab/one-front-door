@@ -10,33 +10,71 @@
 
 import { readFileSync } from 'fs';
 import matter from 'gray-matter';
-import { marked } from 'marked';
+import { Marked } from 'marked';
 import { requireValidFrontmatter, requireValidNotebookFrontmatter } from './schema.js';
 import { renderRoom } from './rooms.js';
 import { renderPointerCard } from './aggregates.js';
+import { escapeHtml, fillSlots, firstMarkdownHeading } from './util.js';
 
 /**
- * Custom marked renderer that enforces OFD principles at the
- * markdown-to-HTML layer.
+ * OFD's markdown renderer: GitHub-flavored markdown, plus a link renderer
+ * that enforces OFD principles at the markdown-to-HTML layer.
+ *
+ * This is a private Marked instance rather than the shared `marked`
+ * singleton, so OFD's options never leak into (or get clobbered by) other
+ * code using marked in the same process.
  */
-function createRenderer() {
-  const renderer = new marked.Renderer();
+const markdown = new Marked({
+  gfm: true,
+  breaks: false,
+  renderer: {
+    link({ href, title, tokens }) {
+      // Render the link's children properly, so `[**bold** text](url)` and
+      // `[![alt](img)](url)` come out as markup rather than literal source.
+      const text = this.parser.parseInline(tokens);
+      // External links get marked — you know when you're leaving the building
+      const isExternal = /^https?:\/\//i.test(href || '');
+      const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
+      const externalAttrs = isExternal
+        ? ' rel="noopener noreferrer" target="_blank"'
+        : '';
+      // role="img" is what makes the aria-label on this span announceable;
+      // a bare <span> has no role, so assistive tech may ignore its label.
+      const externalMark = isExternal
+        ? ' <span class="external" role="img" aria-label="(external link)">↗</span>'
+        : '';
+      return `<a href="${escapeHtml(href || '')}"${titleAttr}${externalAttrs}>${text}${externalMark}</a>`;
+    }
+  }
+});
 
-  // Links must have descriptive text — caught here AND in audit
-  renderer.link = function ({ href, title, text }) {
-    // External links get marked — you know when you're leaving the building
-    const isExternal = href && (href.startsWith('http://') || href.startsWith('https://'));
-    const titleAttr = title ? ` title="${title}"` : '';
-    const externalAttrs = isExternal
-      ? ' rel="noopener noreferrer" target="_blank"'
-      : '';
-    const externalMark = isExternal
-      ? ' <span class="external" aria-label="(external link)">↗</span>'
-      : '';
-    return `<a href="${href}"${titleAttr}${externalAttrs}>${text}${externalMark}</a>`;
+/**
+ * Render a markdown string to HTML with OFD's renderer.
+ */
+export function renderMarkdown(source) {
+  return markdown.parse(source);
+}
+
+/**
+ * Hide code fences and inline code behind placeholders so directive
+ * processing can't reach into them — a `::room[...]` or `::feed[...]`
+ * shown as an example in documentation must stay an example.
+ *
+ * Returns the protected text and a `restore` function that puts the
+ * original code back.
+ */
+function protectCode(content) {
+  const held = [];
+  const hold = (match) => {
+    held.push(match);
+    return `\x00OFDCODE_${held.length - 1}\x00`;
   };
-
-  return renderer;
+  const text = content
+    .replace(/(```|~~~)[\s\S]*?\1/g, hold)
+    .replace(/`[^`]+`/g, hold);
+  const restore = (processed) =>
+    processed.replace(/\x00OFDCODE_(\d+)\x00/g, (_, idx) => held[Number(idx)]);
+  return { text, restore };
 }
 
 /**
@@ -46,31 +84,10 @@ function createRenderer() {
  *   ::room[member]{name="Sage" role="The Question Holder" description="..."}
  *
  * Uses a manual parser to handle quoted values that may contain } and other special chars.
- * Must run BEFORE markdown parsing to avoid HTML escaping.
+ * Must run BEFORE markdown parsing to avoid HTML escaping, and on content
+ * whose code has already been protected (see protectCode).
  */
 function processRoomDirectives(content, rooms) {
-  // First, protect code fences and inline code from directive processing.
-  // Replace them with placeholders, process directives, then restore.
-  const codeFences = [];
-  const protected_ = content
-    .replace(/```[\s\S]*?```/g, (match) => {
-      const idx = codeFences.length;
-      codeFences.push(match);
-      return `\x00CODEFENCE_${idx}\x00`;
-    })
-    .replace(/`[^`]+`/g, (match) => {
-      const idx = codeFences.length;
-      codeFences.push(match);
-      return `\x00CODEFENCE_${idx}\x00`;
-    });
-
-  const processed = _processRoomDirectivesInner(protected_, rooms);
-
-  // Restore code fences
-  return processed.replace(/\x00CODEFENCE_(\d+)\x00/g, (_, idx) => codeFences[parseInt(idx)]);
-}
-
-function _processRoomDirectivesInner(content, rooms) {
   const marker = '::room[';
   let result = '';
   let cursor = 0;
@@ -128,7 +145,8 @@ function _processRoomDirectivesInner(content, rooms) {
     // Resolve the room
     const room = rooms.get(roomName);
     if (!room) {
-      throw new Error(`Room "${roomName}" not found. Available rooms: ${[...rooms.keys()].join(', ')}`);
+      const available = rooms.size > 0 ? [...rooms.keys()].join(', ') : '(none)';
+      throw new Error(`Room "${roomName}" not found. Available rooms: ${available}`);
     }
 
     // Parse props from key="value" pairs
@@ -148,17 +166,22 @@ function _processRoomDirectivesInner(content, rooms) {
 /**
  * Process heading ID syntax: ## Heading {#custom-id}
  * Converts to: <h2 id="custom-id">Heading</h2>
+ *
+ * The heading may contain inline markup (`## Using <code>x</code> {#id}`).
  */
 function processHeadingIds(html) {
   return html.replace(
-    /<(h[1-6])>([^<]*?)\s*\{#([\w-]+)\}\s*<\/\1>/g,
+    /<(h[1-6])>((?:(?!<\/\1>)[\s\S])*?)\s*\{#([\w-]+)\}\s*<\/\1>/g,
     '<$1 id="$3">$2</$1>'
   );
 }
 
 /**
  * Process a single .md page file through the full pipeline.
- * Returns { frontmatter, html, slug, mode }
+ * Returns { frontmatter, bodyHtml, slug, filePath, mode } — or null when the
+ * page declares `draft: true`. A draft is a room under construction: it is
+ * left out of the build entirely, before validation, so it doesn't have to
+ * be habitable yet.
  *
  * @param {string} filePath - absolute path to the .md file
  * @param {Map} rooms - loaded room components (from rooms.js)
@@ -172,6 +195,8 @@ export function processPage(filePath, rooms, pagesDir, options = {}) {
   // Step 1: Parse frontmatter
   const { data, content } = matter(raw);
 
+  if (data.draft === true) return null;
+
   // Step 2: Validate frontmatter — build fails here if invalid.
   // In notebook mode, the body is also passed so a missing title can be
   // derived from the first heading in the body as a last-resort fallback.
@@ -182,33 +207,38 @@ export function processPage(filePath, rooms, pagesDir, options = {}) {
   // Step 3a: In notebook mode, normalize body headings against the layout's
   // h1 (which always renders the frontmatter title).
   //
-  //   1. If the body's first non-empty line is an h1, strip it —
-  //      the layout's h1 already stands for the page. Leaving the body h1
-  //      would produce two h1s and fail the single-h1 audit.
-  //   2. If the body's first non-empty line is an h2 that matches the title,
+  //   1. If the body's first heading is an h1, strip it — the layout's h1
+  //      already stands for the page. Leaving the body h1 would produce
+  //      two h1s and fail the single-h1 audit.
+  //   2. If the body's first heading is an h2 that matches the title,
   //      strip it — avoids an h2 echo of the layout's h1.
-  let content2 = content;
+  //
+  // Headings are found outside code fences only, so a `# comment` line in
+  // a code sample is never mistaken for the entry's title.
+  let body = content;
   if (mode === 'notebook') {
-    const firstHeadingPattern = /^\s*(#{1,2})\s+(.+?)\s*$/m;
-    const m = content2.match(firstHeadingPattern);
-    if (m) {
-      const level = m[1].length;
-      const text = m[2].trim();
-      const titleMatch = validatedData.title && text === validatedData.title.trim();
-      if (level === 1 || (level === 2 && titleMatch)) {
-        content2 = content2.replace(firstHeadingPattern, '').replace(/^\s+/, '');
+    const first = firstMarkdownHeading(body);
+    if (first) {
+      const titleMatch =
+        typeof validatedData.title === 'string' && first.text === validatedData.title.trim();
+      if (first.level === 1 || (first.level === 2 && titleMatch)) {
+        body = (body.slice(0, first.start) + body.slice(first.end)).replace(/^\s+/, '');
       }
     }
   }
 
-  // Step 3b: Process room directives (before markdown parsing)
-  const withRooms = rooms.size > 0
-    ? processRoomDirectives(content2, rooms)
-    : content2;
+  // Step 3b: Process directives (before markdown parsing). Code fences and
+  // inline code are protected first, so directives shown as examples stay
+  // examples.
+  const code = protectCode(body);
 
-  // Step 3c: Replace ::feed[name] directives with placeholder HTML comments.
-  // Feeds need the full page list to render, which isn't available yet in
-  // this per-page pipeline. Build.js walks each page after aggregation and
+  const withRooms = rooms.size > 0
+    ? processRoomDirectives(code.text, rooms)
+    : code.text;
+
+  // ::feed[name] directives become placeholder HTML comments. Feeds need
+  // the full page list to render, which isn't available yet in this
+  // per-page pipeline. Build.js walks each page after aggregation and
   // substitutes the placeholders with rendered feed HTML. The comment
   // survives markdown parsing untouched.
   const withFeeds = withRooms.replace(
@@ -217,12 +247,7 @@ export function processPage(filePath, rooms, pagesDir, options = {}) {
   );
 
   // Step 4: Parse markdown to HTML
-  marked.setOptions({
-    renderer: createRenderer(),
-    gfm: true,
-    breaks: false
-  });
-  const rawHtml = marked.parse(withFeeds);
+  const rawHtml = renderMarkdown(code.restore(withFeeds));
 
   // Step 5: Process heading IDs ({#custom-id} syntax)
   let bodyHtml = processHeadingIds(rawHtml);
@@ -275,52 +300,94 @@ export function processPage(filePath, rooms, pagesDir, options = {}) {
   };
 }
 
+const DEFAULT_FOOTER =
+  '<p class="quiet">Built with <a href="https://github.com/AdaInTheLab/one-front-door">One Front Door</a>.</p>';
+
 /**
  * Wrap a processed page in its layout.
  *
  * Handles both site-mode pages (with frontmatter.heading/purpose) and
  * notebook-mode entries (with frontmatter.title/summary/subtitle), mapping
  * notebook fields onto the layout's slots so the same layout works for both.
+ *
+ * Text slots (title, description, purpose, heading, nav labels, site name)
+ * are HTML-escaped: they come from frontmatter and config as plain text, and
+ * land in attributes and text nodes where a stray quote or angle bracket
+ * would otherwise break the page. HTML slots (content, footer, custom-head)
+ * are inserted as-is.
+ *
+ * @param {object} page - processed page ({ frontmatter, bodyHtml, slug })
+ * @param {string} layoutHtml - layout template with {slot} placeholders
+ * @param {Array}  navItems - [{ slug, label }] in display order
+ * @param {object} jsonLd - structured data for the page
+ * @param {object} [site] - site-level slot values:
+ *   siteName   — home link text, and appended to <title>
+ *   footer     — raw HTML for the footer (defaults to a framework credit)
+ *   customHead — raw HTML appended to <head>
+ *   hasFeed    — true when rss.xml is generated; adds the feed links
  */
-export function applyLayout(page, layoutHtml, navItems, jsonLd) {
-  let html = layoutHtml;
+export function applyLayout(page, layoutHtml, navItems, jsonLd, site = {}) {
   const fm = page.frontmatter;
+  const siteName = site.siteName || '';
 
   // Derive layout slot values based on mode. Notebook entries don't carry
   // purpose/position/heading, they carry title/subtitle/summary — map them.
   const heading = fm.heading || fm.title || '';
-  const title = fm.title || fm.heading || '';
+  const pageTitle = fm.title || fm.heading || '';
   const description = fm.description || fm.summary || fm.subtitle || fm.purpose || '';
   const purpose = fm.purpose || fm.summary || fm.subtitle || '';
 
-  // Replace template slots
-  html = html.replace('{title}', title);
-  html = html.replace('{description}', description);
-  html = html.replace('{purpose}', purpose);
-  html = html.replace('{json-ld}', JSON.stringify(jsonLd, null, 2));
-  html = html.replace('{heading}', heading);
-  html = html.replace('{content}', page.bodyHtml);
+  // The <title> names the room and the building: "Rooms — Site Name".
+  // A page already titled with the site's name (typically the front door)
+  // doesn't repeat it.
+  const title = !siteName || !pageTitle || pageTitle === siteName
+    ? (pageTitle || siteName)
+    : `${pageTitle} — ${siteName}`;
 
   // Build navigation. An item is "current" if the page's slug matches
   // exactly OR lives beneath it as a descendant — so /voices lights up on
   // /voices/ada, /burrows/infrastructure lights up Burrows, etc. The root
   // slug '/' is excluded from section-matching (it'd match everything);
-  // the home link has its own aria-current substitution below.
+  // the home link has its own aria-current slot below.
   const navHtml = navItems.map(item => {
     const base = item.slug;
     const isCurrent =
       base !== '/' &&
       (page.slug === base || page.slug.startsWith(base + '/'));
     const current = isCurrent ? ' aria-current="page"' : '';
-    const href = base === '/' ? '/' : base;
-    return `<li><a href="${href}"${current}>${item.label}</a></li>`;
+    return `<li><a href="${escapeHtml(base)}"${current}>${escapeHtml(item.label)}</a></li>`;
   }).join('\n        ');
 
-  html = html.replace('{nav-items}', navHtml);
+  // Feed links only exist when the feed does — a door to /rss.xml on a
+  // site that generates no feed is a door that opens onto a wall.
+  const feedLink = site.hasFeed
+    ? '<link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">'
+    : '';
+  const feedNav = site.hasFeed
+    ? '<li class="nav-rss"><a href="/rss.xml" aria-label="RSS feed of notebook entries">RSS</a></li>'
+    : '';
 
-  // Current page slug for the home link
-  const homeCurrent = page.slug === '/' ? ' aria-current="page"' : '';
-  html = html.replace('{home-current}', homeCurrent);
+  const footer = typeof site.footer === 'string' && site.footer.trim().length > 0
+    ? site.footer
+    : DEFAULT_FOOTER;
 
-  return html;
+  // `<` is escaped inside the JSON so that no string value can close the
+  // surrounding <script> element early.
+  const jsonLdText = JSON.stringify(jsonLd, null, 2).replace(/</g, '\\u003c');
+
+  return fillSlots(layoutHtml, {
+    'title': escapeHtml(title),
+    'description': escapeHtml(description),
+    'purpose': escapeHtml(purpose),
+    'heading': escapeHtml(heading),
+    'site-name': escapeHtml(siteName),
+    'json-ld': jsonLdText,
+    'content': page.bodyHtml,
+    'nav-items': navHtml,
+    'home-current': page.slug === '/' ? ' aria-current="page"' : '',
+    'feed-link': feedLink,
+    'feed-nav': feedNav,
+    'footer': footer,
+    'custom-head': typeof site.customHead === 'string' ? site.customHead : '',
+  });
 }

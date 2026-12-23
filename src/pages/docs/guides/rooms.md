@@ -67,6 +67,10 @@ This renders to:
 
 Prop values are quoted strings. If your value contains quotes, escape them with backslash: `description="She said \"hello.\""`.
 
+Two props work on every room, whether or not the room asks for them: `class` sets the class on the wrapping element, and `label` becomes its `aria-label`. A room whose element is `section` needs a `label` — an unlabelled section fails the audit.
+
+Your project's `src/rooms/` is loaded on top of the rooms that ship with the framework. A room of your own with the same name as a built-in one replaces it.
+
 </section>
 
 <section id="allowed-elements" aria-labelledby="elements-heading">

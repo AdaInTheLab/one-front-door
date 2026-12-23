@@ -6,7 +6,8 @@
   "scripts": {
     "build": "bun run src/lib/build.js",
     "dev": "bun run src/lib/dev.js",
-    "audit": "bun run src/lib/audit.js"
+    "audit": "bun run src/lib/audit.js",
+    "test": "bun test"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
