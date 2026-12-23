@@ -1,0 +1,7 @@
+<room element="article" requires="id, dateLong, time">
+<h3 id="session-{id}">{dateLong}</h3>
+<p class="session-when">{time}</p>
+<p class="session-where">{venueWhere}</p>
+<p class="session-places session-{status}"><strong>{placesText}.</strong> {placesNote}</p>
+<p class="session-action"><a class="button" href="{actionHref}">{actionLabel}</a> <a href="{otherHref}">{otherLabel}</a></p>
+</room>

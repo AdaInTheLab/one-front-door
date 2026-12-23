@@ -1,0 +1,5 @@
+<room element="section" requires="title, intro">
+<h2 id="notice-title" tabindex="-1" autofocus>{title}</h2>
+<p>{intro}</p>
+<p>{outro}</p>
+</room>

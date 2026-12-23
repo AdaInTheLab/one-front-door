@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content="{description}">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="application/ld+json">
+{json-ld}
+  </script>
+  {custom-head}
+</head>
+<body>
+
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <a href="/" class="site-name"{home-current}>
+      <svg class="site-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" focusable="false">
+        <path d="M6 9.5A3.5 3.5 0 0 1 9.5 6h14.6a3.5 3.5 0 0 1 2.5 1L35 15.4a3.5 3.5 0 0 1 0 5L26.6 33a3.5 3.5 0 0 1-2.5 1H9.5A3.5 3.5 0 0 1 6 30.5z" fill="currentColor"/>
+        <circle cx="13" cy="20" r="3" fill="#fbf7ee"/>
+        <path d="M19 15.5h8M19 20h9M19 24.5h6" stroke="#fbf7ee" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>{site-name}</span>
+    </a>
+    <p class="site-strapline">Free repairs with volunteer fixers</p>
+    <nav aria-label="Main">
+      <ul>
+        {nav-items}
+      </ul>
+    </nav>
+  </header>
+
+  {breadcrumbs}
+
+  <main id="main">
+    <h1>{heading}</h1>
+    <p class="lede">{purpose}</p>
+    {content}
+  </main>
+
+  <footer class="site-footer">
+    {footer}
+  </footer>
+
+</body>
+</html>

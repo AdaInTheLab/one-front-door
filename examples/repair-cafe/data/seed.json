@@ -1,0 +1,39 @@
+{
+  "note": "Everything here is fictional: the café, the hall, the people and their bookings. `bun run reset` puts the booking desk back to exactly this.",
+  "cafe": {
+    "name": "Alderbank Repair Café",
+    "email": "hello@alderbankrepair.example",
+    "phone": "01632 960 417"
+  },
+  "venue": {
+    "name": "Alderbank Community Hall",
+    "room": "the Garden Room",
+    "street": "14 Weir Lane",
+    "town": "Alderbank"
+  },
+  "sessions": [
+    {
+      "id": "2027-01-16",
+      "doors": "09:45",
+      "start": "10:00",
+      "end": "13:00",
+      "utcOffset": "+00:00",
+      "slots": ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30"]
+    },
+    {
+      "id": "2027-02-06",
+      "doors": "09:45",
+      "start": "10:00",
+      "end": "13:00",
+      "utcOffset": "+00:00",
+      "slots": ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30"]
+    }
+  ],
+  "bookings": [
+    { "ref": "ARC-4T9KMW", "session": "2027-01-16", "slot": "10:00", "itemType": "small-electrical", "details": "Toaster only browns one side.", "name": "Priya Nair", "email": "priya@visitor.example" },
+    { "ref": "ARC-7HX2RD", "session": "2027-01-16", "slot": "10:30", "itemType": "clothing", "details": "Zip has come off the track on a winter coat.", "name": "Callum Reid", "email": "callum@visitor.example" },
+    { "ref": "ARC-P3WQ8N", "session": "2027-01-16", "slot": "11:30", "itemType": "small-electrical", "details": "Kitchen radio crackles and cuts out.", "name": "Grace Okafor", "email": "grace@visitor.example" },
+    { "ref": "ARC-M6VJ2C", "session": "2027-01-16", "slot": "12:00", "itemType": "lamp", "details": "Desk lamp switch feels loose, light is intermittent.", "name": "Dee Marsh", "email": "dee@visitor.example" },
+    { "ref": "ARC-K8RB5Y", "session": "2027-02-06", "slot": "10:00", "itemType": "clothing", "details": "Hem down on a pair of school trousers.", "name": "Tomasz Lis", "email": "tomasz@visitor.example" }
+  ]
+}

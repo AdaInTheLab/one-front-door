@@ -1,0 +1,42 @@
+<room element="section">
+<p class="desk-note" id="desk-note">{deskNote}</p>
+<form action="/book" method="post" class="booking-form" novalidate>
+<p>Every question needs an answer.</p>
+<input type="hidden" name="token" value="{token}">
+<h2 id="choose-a-time">1. Choose a time</h2>
+<p id="slot-hint">Each slot is 30 minutes with a volunteer fixer. Please arrive 10 minutes before yours. Times marked “booked” have gone, and a time is only yours once you press “Book this slot”.</p>
+<p class="field-error" id="slot-error">{slotError}</p>
+<div role="group" aria-labelledby="choose-a-time" aria-describedby="slot-hint slot-error">
+::room[session-slots]{each="sessions" class="session-slots"}
+</div>
+<h2 id="what-are-you-bringing">2. What are you bringing?</h2>
+<fieldset class="choice-group" aria-describedby="itemType-hint itemType-error">
+<legend>Kind of item</legend>
+<p class="hint" id="itemType-hint">{itemNote}</p>
+<p class="field-error" id="itemType-error">{itemTypeError}</p>
+<ul class="choices">
+::room[item-option]{each="itemTypes"}
+</ul>
+</fieldset>
+<p class="field">
+<label for="details">What’s wrong with it?</label>
+<span class="hint" id="details-hint">A few words is plenty — for example, “table lamp flickers, then goes off”.</span>
+<span class="field-error" id="details-error">{detailsError}</span>
+<textarea id="details" name="details" rows="3" maxlength="400" required aria-describedby="details-hint details-error" aria-invalid="{detailsInvalid}">{details}</textarea>
+</p>
+<h2 id="your-details">3. Your details</h2>
+<p class="field">
+<label for="name">Your name</label>
+<span class="field-error" id="name-error">{nameError}</span>
+<input type="text" id="name" name="name" autocomplete="name" maxlength="80" required value="{name}" aria-describedby="name-error" aria-invalid="{nameInvalid}">
+</p>
+<p class="field">
+<label for="email">Email address</label>
+<span class="hint" id="email-hint">We’d only use it to tell you if the session changes. In this demonstration, no email is sent.</span>
+<span class="field-error" id="email-error">{emailError}</span>
+<input type="email" id="email" name="email" autocomplete="email" maxlength="120" required value="{email}" aria-describedby="email-hint email-error" aria-invalid="{emailInvalid}">
+</p>
+<p class="demo-note" id="demo-note"><strong>Demonstration booking.</strong> Pressing the button reserves a fictional slot, stored only on the computer running this site.</p>
+<p class="form-action"><button type="submit" id="submit" class="button" aria-describedby="demo-note" {submitAttrs}>Book this slot</button></p>
+</form>
+</room>

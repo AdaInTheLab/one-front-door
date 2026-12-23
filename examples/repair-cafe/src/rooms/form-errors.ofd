@@ -1,0 +1,8 @@
+<room element="section" requires="title, intro">
+<h2 id="problem-title" tabindex="-1" autofocus>{title}</h2>
+<p>{intro}</p>
+<ul>
+::room[error-item]{each="errors"}
+</ul>
+<p>{outro}</p>
+</room>
