@@ -24,7 +24,7 @@ We are about twenty people from Alderbank and the streets around it who like tak
 
 ## How it is paid for {#money}
 
-Nobody is paid. The hall gives us the Garden Room for free, and the donations tin covers fuses, flex, thread, solder and biscuits. Whatever is left at the end of the year goes back to the hall.
+Nobody is paid. The hall gives us ::data[venue.room] for free, and the donations tin covers fuses, flex, thread, solder and biscuits. Whatever is left at the end of the year goes back to the hall.
 
 ## Join in {#volunteer}
 

@@ -31,6 +31,6 @@ Repairs are free. There is a donations tin by the tea urn, and it pays for the f
 
 ## Why we do it {#why}
 
-Most broken things are one loose wire or one split seam away from working. We would rather spend a Saturday morning finding that wire with you than watch a good lamp go to the tip. Last year the fixers at Alderbank Community Hall mended 412 things out of the 590 that came through the door.
+Most broken things are one loose wire or one split seam away from working. We would rather spend a Saturday morning finding that wire with you than watch a good lamp go to the tip. Last year the fixers at ::data[venue.name] mended 412 things out of the 590 that came through the door.
 
 [Meet the volunteers](/about), or [find out how to get to the hall](/visit).

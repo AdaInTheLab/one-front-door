@@ -7,7 +7,7 @@ import { describe, expect, test } from 'bun:test';
 import seed from '../data/seed.json';
 import {
   EXAMPLE_REF, book, bookingView, cleanInput, normaliseRef, problemView, randomRef, scenarioState,
-  validate, viewData,
+  validate, viewData, whereLine,
 } from '../lib/cafe.js';
 
 /** A store that lives in memory. */
@@ -141,9 +141,9 @@ describe('what the visitor is shown', () => {
       dateLong: 'Saturday 16 January 2027',
       slotLabel: '11:00am',
       arriveBy: '10:50am',
-      venueName: 'Alderbank Community Hall',
-      venueStreet: '14 Weir Lane, Alderbank',
-      venueWhere: 'The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank',
+      venueName: seed.venue.name,
+      venueStreet: `${seed.venue.street}, ${seed.venue.town}`,
+      venueWhere: whereLine(seed),
       doorsNote: ' The hall doors open at 9:45am.',
       guideHref: '/what-we-fix/lamps',
     });
@@ -182,7 +182,7 @@ describe('what the visitor is shown', () => {
     const data = viewData(seed, seed.bookings, { siteUrl: 'https://example.test' });
     expect(data.jsonld.nextEvent.startDate).toBe('2027-01-16T10:00:00+00:00');
     expect(data.jsonld.nextEvent.endDate).toBe('2027-01-16T13:00:00+00:00');
-    expect(data.jsonld.nextEvent.location.address.streetAddress).toBe('14 Weir Lane');
+    expect(data.jsonld.nextEvent.location.address.streetAddress).toBe(seed.venue.street);
     expect(data.jsonld.events.itemListElement.length).toBe(seed.sessions.length);
   });
 });

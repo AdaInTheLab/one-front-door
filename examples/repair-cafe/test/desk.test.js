@@ -7,6 +7,8 @@ import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
 import { build } from '../lib/framework.js';
+import seed from '../data/seed.json';
+import { whereLine } from '../lib/cafe.js';
 import { createDesk } from '../server.js';
 
 const PROJECT = resolve(import.meta.dir, '..');
@@ -92,7 +94,7 @@ describe('booking through the form', () => {
       expect(page.status).toBe(200);
       expect(html).toContain('You’re booked: Saturday 16 January 2027 at 11:00am');
       expect(html).toContain('Please arrive by 10:50am');
-      expect(html).toContain('The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank');
+      expect(html).toContain(whereLine(seed));
       expect(html).toContain('What happens next');
       expect(html).toContain('href="/what-we-fix/lamps"');
       expect(html).toMatch(/<title>Booking ARC-[A-Z0-9]{6}: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café<\/title>/);

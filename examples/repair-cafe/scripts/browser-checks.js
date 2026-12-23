@@ -31,7 +31,7 @@ import { release, tmpdir } from 'os';
 import { join, resolve } from 'path';
 import { build } from '../lib/framework.js';
 import seed from '../data/seed.json';
-import { book } from '../lib/cafe.js';
+import { book, whereLine } from '../lib/cafe.js';
 import { createDesk } from '../server.js';
 
 const ROOT = resolve(import.meta.dir, '..');
@@ -41,6 +41,21 @@ const DESKTOP = { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false 
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, mobile: true };
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+/**
+ * Where focus is once the page has settled. The browser applies `autofocus`
+ * a moment after the page loads, so one look straight away can be too early
+ * on a busy machine. Nothing here moves focus: it only waits to see it.
+ */
+async function focusOnceSettled(tab, id, ms = 2000) {
+  const until = Date.now() + ms;
+  let active = await tab.active();
+  while (active?.id !== id && Date.now() < until) {
+    await sleep(50);
+    active = await tab.active();
+  }
+  return active;
+}
 
 // ─── Find and start a browser ───────────────────────────────────────────
 
@@ -364,7 +379,7 @@ async function expectConfirmation(tab, j, { when, arrive }) {
   j.expect('Lands on a confirmation with its own address', /^\/booking\/ARC-[A-Z0-9]{6}$/.test(path), path);
   const ticket = await tab.text('.booking-ticket');
   j.expect(`It says what was booked: “You’re booked: ${when}”`, ticket.includes(`You’re booked: ${when}`), ticket.slice(0, 90));
-  j.expect('It says where: the room, the hall and the street', ticket.includes('The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank'));
+  j.expect('It says where: the room, the hall and the street', ticket.includes(whereLine(seed)));
   j.expect(`It says what happens next, and when to arrive (${arrive})`, ticket.includes('What happens next') && ticket.includes(`by ${arrive}`));
   j.expect('The page title names the booking', (await tab.title()).startsWith('Booking ARC-'), await tab.title());
   return path;
@@ -396,7 +411,7 @@ async function runJourneys(tab, desk, base, mode) {
       await tab.goto(`${base}/`);
       const home = await tab.text('main');
       j.expect('The homepage says when the next session is', home.includes('Saturday 16 January 2027') && home.includes('10am to 1pm'));
-      j.expect('…and where, down to the room', home.includes('The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank'));
+      j.expect('…and where, down to the room', home.includes(whereLine(seed)));
       await shot('01-home');
 
       await tab.press('Tab');
@@ -490,7 +505,7 @@ async function runJourneys(tab, desk, base, mode) {
 
       if (!await fillAndSubmit(tab, j, { slot: '11:00am', ...LAMP })) return;
       j.expect('The page title leads with the problem', (await tab.title()).startsWith('Problem: That slot has just been taken'), await tab.title());
-      const focus = await tab.active();
+      const focus = await focusOnceSettled(tab, 'problem-title');
       j.expect('Focus is on the heading “That slot has just been taken”', focus?.id === 'problem-title', focus?.name);
       const summary = await tab.text('.error-summary');
       j.expect('It says nothing was booked', summary.includes('Nothing has been booked for you yet'));
@@ -572,7 +587,7 @@ async function runJourneys(tab, desk, base, mode) {
       j.expect('A loosely typed reference still finds the booking', (await tab.path()) === '/booking/ARC-4T9KMW', await tab.path());
       const ticket = await tab.text('.booking-ticket');
       j.expect('Date and time', ticket.includes('Saturday 16 January 2027 at 10:00am'));
-      j.expect('Location', ticket.includes('The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank'));
+      j.expect('Location', ticket.includes(whereLine(seed)));
       j.expect('Next step', ticket.includes('What happens next') && ticket.includes('give your name at the welcome table'));
       j.expect('A link onward to directions', await tab.eval(`Boolean(document.querySelector('.booking-ticket a[href="/visit"]'))`));
 
@@ -580,7 +595,7 @@ async function runJourneys(tab, desk, base, mode) {
       const missing = await tab.text('main');
       j.expect('An unknown reference says so and keeps the form', missing.includes('We can’t find a booking with the reference ARC-NOPE99') &&
         await tab.eval(`Boolean(document.getElementById('ref'))`));
-      j.expect('…with focus on that message', (await tab.active())?.id === 'notice-title');
+      j.expect('…with focus on that message', (await focusOnceSettled(tab, 'notice-title'))?.id === 'notice-title');
     });
 
   // E ── Invalid input ───────────────────────────────────────────────────
@@ -595,7 +610,7 @@ async function runJourneys(tab, desk, base, mode) {
       const all = await tab.eval(`[...document.querySelectorAll('.error-summary li a')].map(a => a.innerText.trim())`);
       j.expect('An empty form comes back with every problem in one list', all.length === 5 &&
         all[0] === 'Choose a time' && all[4] === 'Enter your email address', all.join(' / '));
-      j.expect('…with focus on its heading', (await tab.active())?.id === 'problem-title');
+      j.expect('…with focus on its heading', (await focusOnceSettled(tab, 'problem-title'))?.id === 'problem-title');
       await tab.press('Tab');
       await tab.press('Enter');
       await sleep(150);
@@ -605,7 +620,7 @@ async function runJourneys(tab, desk, base, mode) {
       await tab.goto(`${base}/book`);
       if (!await fillAndSubmit(tab, j, { slot: '12:30pm', item: 'Lamp or light', ...LAMP, email: 'sam@visitor' })) return;
       j.expect('The page title leads with the problem', (await tab.title()).startsWith('Problem: There is a problem with your booking'), await tab.title());
-      j.expect('Focus is on the heading of the list of problems', (await tab.active())?.id === 'problem-title');
+      j.expect('Focus is on the heading of the list of problems', (await focusOnceSettled(tab, 'problem-title'))?.id === 'problem-title');
       await shot('09-invalid-email');
       await tab.press('Tab');
       const link = await tab.active();

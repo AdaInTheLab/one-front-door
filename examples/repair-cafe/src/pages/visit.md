@@ -31,7 +31,7 @@ The next session is **::data[next.dateLong], ::data[next.time]**. All dates are 
 
 ## Access {#access}
 
-- Step-free from the pavement to the Garden Room, through the automatic front door.
+- Step-free from the pavement to ::data[venue.room], through the automatic front door.
 - An accessible toilet, with a baby-changing table, is off the main corridor.
 - Chairs with and without arms at every bench.
 - A quiet table by the garden door, away from the vacuum cleaner testing. Ask at the welcome table.
@@ -39,7 +39,7 @@ The next session is **::data[next.dateLong], ::data[next.time]**. All dates are 
 
 ## When you arrive {#arriving}
 
-On session days the hall doors open at ::data[next.doorsOpen], and repairs start at 10am. Go to the welcome table just inside the Garden Room.
+On session days the hall doors open at ::data[next.doorsOpen], and repairs start at 10am. Go to the welcome table just inside ::data[venue.room].
 
 - **If you booked,** give your name. Aim to arrive about 10 minutes before your slot.
 - **If you didn’t,** you will get a numbered walk-in ticket. See [coming without a booking](/sessions/without-booking).
