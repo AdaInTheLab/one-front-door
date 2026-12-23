@@ -137,11 +137,11 @@ They are warnings and do not stop the build. I left them.
 - **No people.** Every tester was a language model. They find wording problems well and get lost less than a hurried person would.
 - **Round 3’s fixes were not put in front of a new tester.** They are wording changes, checked by the automated suites and by reading the built pages.
 - **One browser engine.** Chrome and the app’s browser pane. Not Firefox, not Safari.
-- **No real phone.** The phone layout was checked at an emulated 390×844 and for reflow at 320px.
+- **No real phone.** The phone layout was checked at an emulated 390×844 and for reflow at 320px. At 390×844 the home page’s next-session card, with its booking and walk-in links, ends inside the first screen. A phone’s own toolbars leave less height than that: at 375×667 those two links still start below the first screen, and the “Book a slot” link in the menu is the one in view.
 - **The redesign came after the agent runs.** The twelve tester runs used the first, plainer design. The redesign changed the stylesheet and added three wrapper elements to the page shell; the words, links, headings and form controls are the same, and the keyboard journeys, axe and the accessibility-tree outlines were all run again on the new design. No agent tester has used it.
 - **Motion was only watched in Chrome.** The cross-page fade, the lamp, the ticket and the scroll-sewn stitch use features Firefox and Safari may not have. The stylesheet treats them as extras, but that fallback was not looked at in either browser. The reduced-motion, high-contrast (forced colours) and print styles are written and were not tested.
-- **The dark scheme** was checked by axe at desktop width and looked at on three pages. It was not checked at phone width.
-- **One operating system.** Windows only. The repository’s CI runs `bun test` on Linux, but this branch has not been pushed, so it has not run there.
+- **The dark scheme** was checked by axe at desktop width and looked at on three pages. At phone width only the home page was looked at, and axe did not run there.
+- **One operating system.** Windows only, apart from the repository’s CI, which runs `bun test` on Linux and passes there. The browser checks have only run on Windows.
 - **The fresh clone was on the same machine,** with Bun’s download cache already warm. A first install elsewhere needs the network for a handful of small packages.
 - **The starter was installed from a packed file.** The framework is not on a registry, and installing it by folder failed on Windows.
 - **Journeys E and F** (refused answers, failed save) were not given to agent testers.
