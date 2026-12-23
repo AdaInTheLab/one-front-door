@@ -1,0 +1,2175 @@
+{
+  "ranAt": "2026-12-23T10:51:58.793Z",
+  "environment": {
+    "browser": "Chrome/159.0.8154.113",
+    "os": "win32 10.0.26300",
+    "bun": "1.3.14",
+    "axe": "4.14.1"
+  },
+  "modes": [
+    {
+      "title": "Keyboard only",
+      "javascript": true,
+      "journeys": [
+        {
+          "name": "A. Homepage to a booked slot",
+          "task": "From the homepage, find the next session, check that table lamps are accepted, and book a slot.",
+          "passed": true,
+          "keyPresses": 100,
+          "steps": [
+            {
+              "what": "The homepage says when the next session is",
+              "ok": true
+            },
+            {
+              "what": "…and where, down to the room",
+              "ok": true
+            },
+            {
+              "what": "First Tab lands on “Skip to main content”",
+              "ok": true
+            },
+            {
+              "what": "The skip link moves focus into the main content",
+              "ok": true,
+              "detail": "Book a slot on Saturday 16 January"
+            },
+            {
+              "what": "Tab to “Check what we fix” (2 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Check what we fix” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Arrives at What we fix",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Lamps and lighting” (8 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Lamps and lighting” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The lamps page says table lamps are accepted",
+              "ok": true
+            },
+            {
+              "what": "…and what to bring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Book a slot on Saturday 16 January” (12 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Book a slot on Saturday 16 January” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Arrives at the booking form with “Lamp or light” in the address",
+              "ok": true,
+              "detail": "/book?item=lamp#session-2027-01-16"
+            },
+            {
+              "what": "The form says it is a demonstration before anything is sent",
+              "ok": true
+            },
+            {
+              "what": "It says in words that the lamp is already chosen, and when to arrive",
+              "ok": true
+            },
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 11:00am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 11:00am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-Z3RWXT"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 11:00am”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am Booking reference ARC-Z3RWXT When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (10:50am)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-Z3RWXT: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
+            },
+            {
+              "what": "The confirmation survives a refresh",
+              "ok": true
+            },
+            {
+              "what": "The homepage now shows one slot fewer",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "name": "B. Deep link to the booking page",
+          "task": "From /what-we-fix/lamps, work out where you are, find what to bring, and reach the booking page.",
+          "passed": true,
+          "keyPresses": 13,
+          "steps": [
+            {
+              "what": "The page title says what and whose it is",
+              "ok": true,
+              "detail": "Lamps and lighting — Alderbank Repair Café"
+            },
+            {
+              "what": "A breadcrumb says where the page sits",
+              "ok": true,
+              "detail": "Home > What we fix > Lamps and lighting"
+            },
+            {
+              "what": "The menu marks the section it belongs to",
+              "ok": true,
+              "detail": "What we fix"
+            },
+            {
+              "what": "“What to bring” is a heading with a list under it",
+              "ok": true,
+              "detail": "What to bring: The lamp itself, with its plug still on. Please don’t cut the plu"
+            },
+            {
+              "what": "Tab to “Book a slot on Saturday 16 January” (12 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Book a slot on Saturday 16 January” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Arrives at the booking page",
+              "ok": true,
+              "detail": "/book?item=lamp#session-2027-01-16"
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "name": "C1. The next session is full",
+          "task": "Try to book the next session when every slot is taken, and recover using what the page says.",
+          "passed": true,
+          "keyPresses": 92,
+          "steps": [
+            {
+              "what": "The homepage says the session is full",
+              "ok": true
+            },
+            {
+              "what": "…and names the next date with slots",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Come without a booking on Saturday 16 January” (9 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Come without a booking on Saturday 16 January” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The walk-in page explains arriving without a booking",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Book a slot on Saturday 6 February instead” (8 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Book a slot on Saturday 6 February instead” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Arrives at the form, at the February date",
+              "ok": true
+            },
+            {
+              "what": "The form says the January date is full",
+              "ok": true
+            },
+            {
+              "what": "Tab into the times (lands on 10:30am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 10:30am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 10:30am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "Choose “Lamp or light”",
+              "ok": true,
+              "detail": "on Lamp or light"
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-NPRC8S"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 6 February 2027 at 10:30am”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am Booking reference ARC-NPRC8S When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (10:20am)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-NPRC8S: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
+            }
+          ]
+        },
+        {
+          "name": "C2. The slot is taken while the form is being filled in",
+          "task": "Choose a slot that someone else books first, and recover using what the page says.",
+          "passed": true,
+          "keyPresses": 89,
+          "steps": [
+            {
+              "what": "(Behind the page’s back, another visitor books 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 11:00am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 11:00am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The page title leads with the problem",
+              "ok": true,
+              "detail": "Problem: That slot has just been taken — Alderbank Repair Café"
+            },
+            {
+              "what": "Focus is on the heading “That slot has just been taken”",
+              "ok": true,
+              "detail": "That slot has just been taken"
+            },
+            {
+              "what": "It says nothing was booked",
+              "ok": true
+            },
+            {
+              "what": "It lists what is still free",
+              "ok": true
+            },
+            {
+              "what": "It offers coming without a booking, as a link",
+              "ok": true
+            },
+            {
+              "what": "Everything already typed is still in the form",
+              "ok": true,
+              "detail": "Sam Tester|sam@visitor.example|Table lamp flickers, then goes off.|true"
+            },
+            {
+              "what": "Next Tab is the link to choose another time",
+              "ok": true,
+              "detail": "Choose another time on Saturday 16 January"
+            },
+            {
+              "what": "Following it puts focus on a time that is still free",
+              "ok": true,
+              "detail": "12:30pm"
+            },
+            {
+              "what": "Space chooses 12:30pm",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-HPFS8A"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 12:30pm”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm Booking reference ARC-HPFS8A When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (12:20pm)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-HPFS8A: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
+            }
+          ]
+        },
+        {
+          "name": "C3. The last slots on that date go while the form is being filled in",
+          "task": "Choose a slot, lose it and every other slot that day, and recover using what the page says.",
+          "passed": true,
+          "keyPresses": 91,
+          "steps": [
+            {
+              "what": "(Behind the page’s back, other visitors book both remaining times on 16 January)",
+              "ok": true
+            },
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 11:00am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 11:00am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "It says the whole date has gone, and that nothing was booked",
+              "ok": true
+            },
+            {
+              "what": "Next Tab is a link that names the date it leads to",
+              "ok": true,
+              "detail": "Choose a time on Saturday 6 February instead"
+            },
+            {
+              "what": "The Tab after that is the link to come without a booking on 16 January",
+              "ok": true,
+              "detail": "Or come without a booking on Saturday 16 January: walk-in repairs are first come, first served"
+            },
+            {
+              "what": "Following the first link puts focus on a free time on 6 February",
+              "ok": true,
+              "detail": "10:30am"
+            },
+            {
+              "what": "…with the date it belongs to still on screen",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-A9Z7P7"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 6 February 2027 at 10:30am”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am Booking reference ARC-A9Z7P7 When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (10:20am)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-A9Z7P7: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
+            }
+          ]
+        },
+        {
+          "name": "D. Reopen a confirmation",
+          "task": "Reopen an existing booking and find its date, location and next step.",
+          "passed": true,
+          "keyPresses": 35,
+          "steps": [
+            {
+              "what": "Tab to “Find your booking” (12 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Find your booking” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The home page leads to the place to look a booking up",
+              "ok": true,
+              "detail": "/booking"
+            },
+            {
+              "what": "The example reference shown is not anybody’s booking",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Booking reference”",
+              "ok": true
+            },
+            {
+              "what": "A loosely typed reference still finds the booking",
+              "ok": true,
+              "detail": "/booking/ARC-4T9KMW"
+            },
+            {
+              "what": "Date and time",
+              "ok": true
+            },
+            {
+              "what": "Location",
+              "ok": true
+            },
+            {
+              "what": "Next step",
+              "ok": true
+            },
+            {
+              "what": "A link onward to directions",
+              "ok": true
+            },
+            {
+              "what": "An unknown reference says so and keeps the form",
+              "ok": true
+            },
+            {
+              "what": "…with focus on that message",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "name": "E. An answer the desk can’t accept",
+          "task": "Send the form with an email address that is not one, then put it right.",
+          "passed": true,
+          "keyPresses": 114,
+          "steps": [
+            {
+              "what": "Tab to the button with nothing filled in",
+              "ok": true
+            },
+            {
+              "what": "An empty form comes back with every problem in one list",
+              "ok": true,
+              "detail": "Choose a time / Tell us what kind of thing you’re bringing / Tell us what’s wrong with it, in a few words / Enter your name / Enter your email address"
+            },
+            {
+              "what": "…with focus on its heading",
+              "ok": true
+            },
+            {
+              "what": "“Choose a time” leads to the first time that is free",
+              "ok": true,
+              "detail": "11:00am"
+            },
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 12:30pm with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 12:30pm"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "Choose “Lamp or light”",
+              "ok": true,
+              "detail": "on Lamp or light"
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The page title leads with the problem",
+              "ok": true,
+              "detail": "Problem: There is a problem with your booking — Alderbank Repair Café"
+            },
+            {
+              "what": "Focus is on the heading of the list of problems",
+              "ok": true
+            },
+            {
+              "what": "The list links to the answer to change",
+              "ok": true,
+              "detail": "Enter an email address in the usual form, like name@example.org → #email"
+            },
+            {
+              "what": "Following it puts focus in “Email address”, which still holds what was typed",
+              "ok": true
+            },
+            {
+              "what": "The field is marked invalid and described by the message",
+              "ok": true,
+              "detail": "true | We’d only use it to tell you if the session changes. In this demonstration, no email is sent. Problem: Enter an email address in the usual form, like name@example.org"
+            },
+            {
+              "what": "The time chosen earlier is still chosen",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-6TAR5G"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 12:30pm”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm Booking reference ARC-6TAR5G When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (12:20pm)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-6TAR5G: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
+            }
+          ]
+        },
+        {
+          "name": "F. The booking can’t be saved",
+          "task": "Send a good booking when the desk can’t save it, then try again once it can.",
+          "passed": true,
+          "keyPresses": 89,
+          "steps": [
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 11:00am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 11:00am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The page says the booking was not saved",
+              "ok": true
+            },
+            {
+              "what": "It says what to do: try again, phone, or walk in",
+              "ok": true
+            },
+            {
+              "what": "The chosen time and the answers are kept",
+              "ok": true
+            },
+            {
+              "what": "(The desk is put right: bun run reset)"
+            },
+            {
+              "what": "Tab to the “Book this slot” button and press it again",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-NEWBVY"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 11:00am”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am Booking reference ARC-NEWBVY When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (10:50am)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-NEWBVY: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Keyboard only, JavaScript switched off",
+      "javascript": false,
+      "journeys": [
+        {
+          "name": "A. Homepage to a booked slot",
+          "task": "From the homepage, find the next session, check that table lamps are accepted, and book a slot.",
+          "passed": true,
+          "keyPresses": 100,
+          "steps": [
+            {
+              "what": "The homepage says when the next session is",
+              "ok": true
+            },
+            {
+              "what": "…and where, down to the room",
+              "ok": true
+            },
+            {
+              "what": "First Tab lands on “Skip to main content”",
+              "ok": true
+            },
+            {
+              "what": "The skip link moves focus into the main content",
+              "ok": true,
+              "detail": "Book a slot on Saturday 16 January"
+            },
+            {
+              "what": "Tab to “Check what we fix” (2 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Check what we fix” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Arrives at What we fix",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Lamps and lighting” (8 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Lamps and lighting” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The lamps page says table lamps are accepted",
+              "ok": true
+            },
+            {
+              "what": "…and what to bring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Book a slot on Saturday 16 January” (12 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Book a slot on Saturday 16 January” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Arrives at the booking form with “Lamp or light” in the address",
+              "ok": true,
+              "detail": "/book?item=lamp#session-2027-01-16"
+            },
+            {
+              "what": "The form says it is a demonstration before anything is sent",
+              "ok": true
+            },
+            {
+              "what": "It says in words that the lamp is already chosen, and when to arrive",
+              "ok": true
+            },
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 11:00am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 11:00am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-32R356"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 11:00am”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am Booking reference ARC-32R356 When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (10:50am)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-32R356: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
+            },
+            {
+              "what": "The confirmation survives a refresh",
+              "ok": true
+            },
+            {
+              "what": "The homepage now shows one slot fewer",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "name": "B. Deep link to the booking page",
+          "task": "From /what-we-fix/lamps, work out where you are, find what to bring, and reach the booking page.",
+          "passed": true,
+          "keyPresses": 13,
+          "steps": [
+            {
+              "what": "The page title says what and whose it is",
+              "ok": true,
+              "detail": "Lamps and lighting — Alderbank Repair Café"
+            },
+            {
+              "what": "A breadcrumb says where the page sits",
+              "ok": true,
+              "detail": "Home > What we fix > Lamps and lighting"
+            },
+            {
+              "what": "The menu marks the section it belongs to",
+              "ok": true,
+              "detail": "What we fix"
+            },
+            {
+              "what": "“What to bring” is a heading with a list under it",
+              "ok": true,
+              "detail": "What to bring: The lamp itself, with its plug still on. Please don’t cut the plu"
+            },
+            {
+              "what": "Tab to “Book a slot on Saturday 16 January” (12 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Book a slot on Saturday 16 January” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Arrives at the booking page",
+              "ok": true,
+              "detail": "/book?item=lamp#session-2027-01-16"
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "name": "C1. The next session is full",
+          "task": "Try to book the next session when every slot is taken, and recover using what the page says.",
+          "passed": true,
+          "keyPresses": 92,
+          "steps": [
+            {
+              "what": "The homepage says the session is full",
+              "ok": true
+            },
+            {
+              "what": "…and names the next date with slots",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Come without a booking on Saturday 16 January” (9 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Come without a booking on Saturday 16 January” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The walk-in page explains arriving without a booking",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Book a slot on Saturday 6 February instead” (8 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Book a slot on Saturday 6 February instead” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Arrives at the form, at the February date",
+              "ok": true
+            },
+            {
+              "what": "The form says the January date is full",
+              "ok": true
+            },
+            {
+              "what": "Tab into the times (lands on 10:30am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 10:30am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 10:30am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "Choose “Lamp or light”",
+              "ok": true,
+              "detail": "on Lamp or light"
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-3Z3NJX"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 6 February 2027 at 10:30am”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am Booking reference ARC-3Z3NJX When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (10:20am)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-3Z3NJX: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
+            }
+          ]
+        },
+        {
+          "name": "C2. The slot is taken while the form is being filled in",
+          "task": "Choose a slot that someone else books first, and recover using what the page says.",
+          "passed": true,
+          "keyPresses": 89,
+          "steps": [
+            {
+              "what": "(Behind the page’s back, another visitor books 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 11:00am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 11:00am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The page title leads with the problem",
+              "ok": true,
+              "detail": "Problem: That slot has just been taken — Alderbank Repair Café"
+            },
+            {
+              "what": "Focus is on the heading “That slot has just been taken”",
+              "ok": true,
+              "detail": "That slot has just been taken"
+            },
+            {
+              "what": "It says nothing was booked",
+              "ok": true
+            },
+            {
+              "what": "It lists what is still free",
+              "ok": true
+            },
+            {
+              "what": "It offers coming without a booking, as a link",
+              "ok": true
+            },
+            {
+              "what": "Everything already typed is still in the form",
+              "ok": true,
+              "detail": "Sam Tester|sam@visitor.example|Table lamp flickers, then goes off.|true"
+            },
+            {
+              "what": "Next Tab is the link to choose another time",
+              "ok": true,
+              "detail": "Choose another time on Saturday 16 January"
+            },
+            {
+              "what": "Following it puts focus on a time that is still free",
+              "ok": true,
+              "detail": "12:30pm"
+            },
+            {
+              "what": "Space chooses 12:30pm",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-VQ69QW"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 12:30pm”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm Booking reference ARC-VQ69QW When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (12:20pm)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-VQ69QW: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
+            }
+          ]
+        },
+        {
+          "name": "C3. The last slots on that date go while the form is being filled in",
+          "task": "Choose a slot, lose it and every other slot that day, and recover using what the page says.",
+          "passed": true,
+          "keyPresses": 91,
+          "steps": [
+            {
+              "what": "(Behind the page’s back, other visitors book both remaining times on 16 January)",
+              "ok": true
+            },
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 11:00am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 11:00am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "It says the whole date has gone, and that nothing was booked",
+              "ok": true
+            },
+            {
+              "what": "Next Tab is a link that names the date it leads to",
+              "ok": true,
+              "detail": "Choose a time on Saturday 6 February instead"
+            },
+            {
+              "what": "The Tab after that is the link to come without a booking on 16 January",
+              "ok": true,
+              "detail": "Or come without a booking on Saturday 16 January: walk-in repairs are first come, first served"
+            },
+            {
+              "what": "Following the first link puts focus on a free time on 6 February",
+              "ok": true,
+              "detail": "10:30am"
+            },
+            {
+              "what": "…with the date it belongs to still on screen",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-KMJHR4"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 6 February 2027 at 10:30am”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am Booking reference ARC-KMJHR4 When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (10:20am)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-KMJHR4: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
+            }
+          ]
+        },
+        {
+          "name": "D. Reopen a confirmation",
+          "task": "Reopen an existing booking and find its date, location and next step.",
+          "passed": true,
+          "keyPresses": 35,
+          "steps": [
+            {
+              "what": "Tab to “Find your booking” (12 Tab presses)",
+              "ok": true,
+              "detail": "never received focus"
+            },
+            {
+              "what": "“Find your booking” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The home page leads to the place to look a booking up",
+              "ok": true,
+              "detail": "/booking"
+            },
+            {
+              "what": "The example reference shown is not anybody’s booking",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Booking reference”",
+              "ok": true
+            },
+            {
+              "what": "A loosely typed reference still finds the booking",
+              "ok": true,
+              "detail": "/booking/ARC-4T9KMW"
+            },
+            {
+              "what": "Date and time",
+              "ok": true
+            },
+            {
+              "what": "Location",
+              "ok": true
+            },
+            {
+              "what": "Next step",
+              "ok": true
+            },
+            {
+              "what": "A link onward to directions",
+              "ok": true
+            },
+            {
+              "what": "An unknown reference says so and keeps the form",
+              "ok": true
+            },
+            {
+              "what": "…with focus on that message",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "name": "E. An answer the desk can’t accept",
+          "task": "Send the form with an email address that is not one, then put it right.",
+          "passed": true,
+          "keyPresses": 114,
+          "steps": [
+            {
+              "what": "Tab to the button with nothing filled in",
+              "ok": true
+            },
+            {
+              "what": "An empty form comes back with every problem in one list",
+              "ok": true,
+              "detail": "Choose a time / Tell us what kind of thing you’re bringing / Tell us what’s wrong with it, in a few words / Enter your name / Enter your email address"
+            },
+            {
+              "what": "…with focus on its heading",
+              "ok": true
+            },
+            {
+              "what": "“Choose a time” leads to the first time that is free",
+              "ok": true,
+              "detail": "11:00am"
+            },
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 12:30pm with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 12:30pm"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "Choose “Lamp or light”",
+              "ok": true,
+              "detail": "on Lamp or light"
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The page title leads with the problem",
+              "ok": true,
+              "detail": "Problem: There is a problem with your booking — Alderbank Repair Café"
+            },
+            {
+              "what": "Focus is on the heading of the list of problems",
+              "ok": true
+            },
+            {
+              "what": "The list links to the answer to change",
+              "ok": true,
+              "detail": "Enter an email address in the usual form, like name@example.org → #email"
+            },
+            {
+              "what": "Following it puts focus in “Email address”, which still holds what was typed",
+              "ok": true
+            },
+            {
+              "what": "The field is marked invalid and described by the message",
+              "ok": true,
+              "detail": "true | We’d only use it to tell you if the session changes. In this demonstration, no email is sent. Problem: Enter an email address in the usual form, like name@example.org"
+            },
+            {
+              "what": "The time chosen earlier is still chosen",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-GN85N6"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 12:30pm”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm Booking reference ARC-GN85N6 When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (12:20pm)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-GN85N6: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
+            }
+          ]
+        },
+        {
+          "name": "F. The booking can’t be saved",
+          "task": "Send a good booking when the desk can’t save it, then try again once it can.",
+          "passed": true,
+          "keyPresses": 89,
+          "steps": [
+            {
+              "what": "Tab into the times (lands on 11:00am)",
+              "ok": true
+            },
+            {
+              "what": "The time under focus shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Choose 11:00am with Space and the arrow keys",
+              "ok": true,
+              "detail": "on 11:00am"
+            },
+            {
+              "what": "Tab to “Kind of item” (lands on Lamp or light)",
+              "ok": true
+            },
+            {
+              "what": "“Lamp or light” is already chosen",
+              "ok": true
+            },
+            {
+              "what": "Tab to “What’s wrong with it?”",
+              "ok": true
+            },
+            {
+              "what": "“What’s wrong with it?” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Your name”",
+              "ok": true
+            },
+            {
+              "what": "“Your name” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to “Email address”",
+              "ok": true
+            },
+            {
+              "what": "“Email address” shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "Tab to the “Book this slot” button",
+              "ok": true
+            },
+            {
+              "what": "The button shows a focus ring",
+              "ok": true
+            },
+            {
+              "what": "The page says the booking was not saved",
+              "ok": true
+            },
+            {
+              "what": "It says what to do: try again, phone, or walk in",
+              "ok": true
+            },
+            {
+              "what": "The chosen time and the answers are kept",
+              "ok": true
+            },
+            {
+              "what": "(The desk is put right: bun run reset)"
+            },
+            {
+              "what": "Tab to the “Book this slot” button and press it again",
+              "ok": true
+            },
+            {
+              "what": "Lands on a confirmation with its own address",
+              "ok": true,
+              "detail": "/booking/ARC-H588C5"
+            },
+            {
+              "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 11:00am”",
+              "ok": true,
+              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am Booking reference ARC-H588C5 When Satur"
+            },
+            {
+              "what": "It says where: the room, the hall and the street",
+              "ok": true
+            },
+            {
+              "what": "It says what happens next, and when to arrive (10:50am)",
+              "ok": true
+            },
+            {
+              "what": "The page title names the booking",
+              "ok": true,
+              "detail": "Booking ARC-H588C5: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "machine": {
+    "axeVersion": "4.14.1",
+    "pages": [
+      {
+        "page": "/",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        },
+        "outline": "docs/evidence/ax-home.txt"
+      },
+      {
+        "page": "/sessions",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/sessions/without-booking",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/what-we-fix",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/what-we-fix/lamps",
+        "axe": {
+          "desktop": {
+            "passes": 35,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 35,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        },
+        "outline": "docs/evidence/ax-lamps.txt"
+      },
+      {
+        "page": "/what-we-fix/small-electricals",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/what-we-fix/clothes-and-textiles",
+        "axe": {
+          "desktop": {
+            "passes": 35,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 35,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/what-we-fix/cannot-accept",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/visit",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/about",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/book",
+        "axe": {
+          "desktop": {
+            "passes": 43,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 43,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        },
+        "outline": "docs/evidence/ax-book.txt"
+      },
+      {
+        "page": "/booking",
+        "axe": {
+          "desktop": {
+            "passes": 43,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 43,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/no-such-page (not found)",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/ (next session full)",
+        "axe": {
+          "desktop": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 36,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/book (next session full)",
+        "axe": {
+          "desktop": {
+            "passes": 43,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 43,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        },
+        "outline": "docs/evidence/ax-book-session-full.txt"
+      },
+      {
+        "page": "/booking/ARC-4T9KMW (confirmation)",
+        "axe": {
+          "desktop": {
+            "passes": 38,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 38,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        },
+        "outline": "docs/evidence/ax-confirmation.txt"
+      },
+      {
+        "page": "/booking?ref=ARC-NOPE99 (no such booking)",
+        "axe": {
+          "desktop": {
+            "passes": 44,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 44,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      },
+      {
+        "page": "/book (answers refused, 422)",
+        "axe": {
+          "desktop": {
+            "passes": 44,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 44,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        },
+        "outline": "docs/evidence/ax-book-problem.txt"
+      },
+      {
+        "page": "/book (slot just taken, 409)",
+        "axe": {
+          "desktop": {
+            "passes": 44,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 44,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        },
+        "outline": "docs/evidence/ax-book-slot-taken.txt"
+      },
+      {
+        "page": "/book (could not save, 503)",
+        "axe": {
+          "desktop": {
+            "passes": 44,
+            "violations": [],
+            "incomplete": []
+          },
+          "phone": {
+            "passes": 44,
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "layout": {
+          "scrollsSideways": false,
+          "width": 320,
+          "smallTargets": []
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+Accessibility tree for /
+As exposed by the browser to assistive technology (Chrome DevTools Protocol, Accessibility.getFullAXTree).
+This is what a screen reader is given, in reading order. It is not a recording of what one says.
+
+link “Skip to main content”
+banner
+  link “Alderbank Repair Café”
+  paragraph “Free repairs with volunteer fixers”
+  navigation “Main”
+    list
+      listitem “Sessions”
+        link “Sessions”
+      listitem “What we fix”
+        link “What we fix”
+      listitem “Find us”
+        link “Find us”
+      listitem “Who we are”
+        link “Who we are”
+      listitem “Book a slot”
+        link “Book a slot”
+main
+  heading “Bring it broken. Mend it with us.”  [level 1]
+  paragraph “Alderbank Repair Café is a free, volunteer-run repair session. The next one is on Saturday 16 January 2027,…”
+  heading “Next session”  [level 2]
+  article
+    heading “Saturday 16 January 2027”  [level 3]
+    paragraph “10am to 1pm”
+    paragraph “The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank”
+    paragraph “2 of 6 bookable slots left. Booking is free. You can also come without one.”
+      strong
+    link “Book a slot on Saturday 16 January”
+    link “Come without a booking”
+  paragraph “Not sure we can help with yours? Check what we fix before you book. All dates are on the sessions page. Alr…”
+    link “Check what we fix”
+    link “sessions page”
+    link “Find your booking”
+  heading “How a repair works”  [level 2]
+  list
+    listitem “Check we can take it. Lamps, toasters, radios, coats and jeans: yes. Microwaves and anything gas: no. The f…”
+      strong
+      link “what we fix”
+    listitem “Book a 30-minute slot, or come without a booking and wait for a free table.”
+      strong
+      link “come without a booking”
+    listitem “Bring it in with whatever goes with it: the bulb, the lead, the missing button.”
+      strong
+    listitem “Sit down with a volunteer fixer. You stay with your item the whole time. We take it apart together, and you…”
+      strong
+    listitem “Take it home working, or knowing exactly what part it needs.”
+      strong
+  paragraph “Repairs are free. There is a donations tin by the tea urn, and it pays for the fuses, thread and solder.”
+  heading “Why we do it”  [level 2]
+  paragraph “Most broken things are one loose wire or one split seam away from working. We would rather spend a Saturday…”
+  paragraph “Meet the volunteers, or find out how to get to the hall.”
+    link “Meet the volunteers”
+    link “find out how to get to the hall”
+contentinfo
+  region “Next session”
+    paragraph “Next session”
+    paragraph “Saturday 16 January 2027, 10am to 1pm”
+      strong
+    paragraph “The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank”
+    paragraph “Dates and booking · Come without a booking”
+      link “Dates and booking”
+      link “Come without a booking”
+  region “Contact”
+    paragraph “Get in touch”
+    paragraph “hello@alderbankrepair.example”
+      link “hello@alderbankrepair.example”
+    paragraph “01632 960 417”
+    paragraph “How to find us · Who we are · Find your booking”
+      link “How to find us”
+      link “Who we are”
+      link “Find your booking”
+  paragraph “Alderbank Repair Café is fictional. This is a demonstration site: nothing you enter leaves the computer it …”

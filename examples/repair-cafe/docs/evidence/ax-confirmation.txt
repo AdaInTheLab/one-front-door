@@ -1,0 +1,80 @@
+Accessibility tree for /booking/ARC-4T9KMW (confirmation)
+As exposed by the browser to assistive technology (Chrome DevTools Protocol, Accessibility.getFullAXTree).
+This is what a screen reader is given, in reading order. It is not a recording of what one says.
+
+link “Skip to main content”
+banner
+  link “Alderbank Repair Café”
+  paragraph “Free repairs with volunteer fixers”
+  navigation “Main”
+    list
+      listitem “Sessions”
+        link “Sessions”
+      listitem “What we fix”
+        link “What we fix”
+      listitem “Find us”
+        link “Find us”
+      listitem “Who we are”
+        link “Who we are”
+      listitem “Book a slot”
+        link “Book a slot”
+navigation “Breadcrumb”
+  list
+    listitem “Home”
+      link “Home”
+    listitem “Book a slot”
+      link “Book a slot”
+    listitem “Your booking”
+main
+  heading “Your booking”  [level 1]
+  paragraph “Check the time, place and details of a repair slot you have booked.”
+  article
+    heading “You’re booked: Saturday 16 January 2027 at 10:00am”  [level 2]
+    DescriptionList
+      term “Booking reference”
+      definition “ARC-4T9KMW”
+        strong
+      term “When”
+      definition “Saturday 16 January 2027 at 10:00am. Please arrive by 9:50am.”
+      term “Where”
+      definition “The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank. How to find us”
+        link “How to find us”
+      term “Bringing”
+      definition “Small electrical — kettle, toaster, radio, hairdryer — “Toaster only browns one side.””
+      term “Booked for”
+      definition “Priya Nair”
+    heading “What happens next”  [level 3]
+    list
+      listitem “Keep this page. Its address is your booking: bookmark it, or write down the reference ARC-4T9KMW. In this d…”
+        strong
+      listitem “Get your item ready. Bring its lead and plug, and empty out any water or crumbs first. What to bring for a …”
+        strong
+        link “What to bring for a small electrical”
+      listitem “On the day, come to the Garden Room at Alderbank Community Hall by 9:50am and give your name at the welcome…”
+        strong
+      listitem “Sit down with a fixer. The slot is 30 minutes, and many repairs take less. If yours needs a part, we’ll tel…”
+        strong
+      listitem “Can’t come, or need a different time? Tell us as soon as you know, so someone else can have the slot. Email…”
+        strong
+        link “hello@alderbankrepair.example”
+  paragraph “Looking for a different booking? Find a booking by its reference.”
+    link “Find a booking by its reference”
+contentinfo
+  region “Next session”
+    paragraph “Next session”
+    paragraph “Saturday 16 January 2027, 10am to 1pm”
+      strong
+    paragraph “The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank”
+    paragraph “Dates and booking · Come without a booking”
+      link “Dates and booking”
+      link “Come without a booking”
+  region “Contact”
+    paragraph “Get in touch”
+    paragraph “hello@alderbankrepair.example”
+      link “hello@alderbankrepair.example”
+    paragraph “01632 960 417”
+    paragraph “How to find us · Who we are · Find your booking”
+      link “How to find us”
+      link “Who we are”
+      link “Find your booking”
+  paragraph “Alderbank Repair Café is fictional. This is a demonstration site: nothing you enter leaves the computer it …”

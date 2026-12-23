@@ -1,0 +1,88 @@
+Accessibility tree for /what-we-fix/lamps
+As exposed by the browser to assistive technology (Chrome DevTools Protocol, Accessibility.getFullAXTree).
+This is what a screen reader is given, in reading order. It is not a recording of what one says.
+
+link “Skip to main content”
+banner
+  link “Alderbank Repair Café”
+  paragraph “Free repairs with volunteer fixers”
+  navigation “Main”
+    list
+      listitem “Sessions”
+        link “Sessions”
+      listitem “What we fix”
+        link “What we fix”
+      listitem “Find us”
+        link “Find us”
+      listitem “Who we are”
+        link “Who we are”
+      listitem “Book a slot”
+        link “Book a slot”
+navigation “Breadcrumb”
+  list
+    listitem “Home”
+      link “Home”
+    listitem “What we fix”
+      link “What we fix”
+    listitem “Lamps and lighting”
+main
+  heading “Lamps and lighting”  [level 1]
+  paragraph “Yes, we fix table lamps, desk lamps and floor lamps. Here is what to bring with yours.”
+  paragraph “Lamps are the thing we fix most often, and nearly all of them go home working. A lamp that flickers, won’t …”
+  heading “We fix”  [level 2]
+  list
+    listitem “Table lamps, bedside lamps and desk lamps”
+    listitem “Floor lamps, if you can carry yours in”
+    listitem “Mains fairy lights and lamp-style string lights”
+    listitem “Switches, plugs, fuses, flex (the cable), bulb holders and loose bases”
+  heading “What to bring”  [level 2]
+  list
+    listitem “The lamp itself, with its plug still on. Please don’t cut the plug off, even if you think the plug is the p…”
+      strong
+    listitem “The bulb it normally uses. If you have a bulb you know works, bring that too: it is the quickest test there…”
+      strong
+    listitem “The shade, if it comes off easily. Leave a fragile or awkward shade at home.”
+      strong
+    listitem “Any loose parts: the screw that fell out, the broken switch, the piece of the base.”
+      strong
+    listitem “What happened, if you know. “It went pop”, “it flickers when I move the cable” and “the cat knocked it off”…”
+      strong
+  heading “What it costs”  [level 2]
+  paragraph “Nothing. If your lamp needs a new plug, fuse, switch or length of flex, we usually have one in the parts bo…”
+  heading “What we can’t do”  [level 2]
+  list
+    listitem “Rewire ceiling lights or anything fixed to the wall. That needs an electrician in your home.”
+    listitem “Repair sealed LED units where the light is built into the fitting and can’t be opened.”
+    listitem “Call a lamp mended when it isn’t safe. Every mains lamp is safety tested before it leaves. If yours fails a…”
+  paragraph “Not a lamp? See everything we fix, or what we can’t take.”
+    link “everything we fix”
+    link “what we can’t take”
+  heading “Bring yours in”  [level 2]
+  article
+    heading “Saturday 16 January 2027”  [level 3]
+    paragraph “10am to 1pm”
+    paragraph “The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank”
+    paragraph “2 of 6 bookable slots left. Booking is free. You can also come without one.”
+      strong
+    link “Book a slot on Saturday 16 January”
+    link “Come without a booking”
+  paragraph “The booking link in that box fills in “Lamp or light” on the form for you.”
+contentinfo
+  region “Next session”
+    paragraph “Next session”
+    paragraph “Saturday 16 January 2027, 10am to 1pm”
+      strong
+    paragraph “The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank”
+    paragraph “Dates and booking · Come without a booking”
+      link “Dates and booking”
+      link “Come without a booking”
+  region “Contact”
+    paragraph “Get in touch”
+    paragraph “hello@alderbankrepair.example”
+      link “hello@alderbankrepair.example”
+    paragraph “01632 960 417”
+    paragraph “How to find us · Who we are · Find your booking”
+      link “How to find us”
+      link “Who we are”
+      link “Find your booking”
+  paragraph “Alderbank Repair Café is fictional. This is a demonstration site: nothing you enter leaves the computer it …”

@@ -1,0 +1,113 @@
+Accessibility tree for /book (answers refused, 422)
+As exposed by the browser to assistive technology (Chrome DevTools Protocol, Accessibility.getFullAXTree).
+This is what a screen reader is given, in reading order. It is not a recording of what one says.
+
+link “Skip to main content”
+banner
+  link “Alderbank Repair Café”
+  paragraph “Free repairs with volunteer fixers”
+  navigation “Main”
+    list
+      listitem “Sessions”
+        link “Sessions”
+      listitem “What we fix”
+        link “What we fix”
+      listitem “Find us”
+        link “Find us”
+      listitem “Who we are”
+        link “Who we are”
+      listitem “Book a slot”
+        link “Book a slot”
+main
+  heading “Book a repair slot”  [level 1]
+  paragraph “Reserve a free 30-minute repair slot with a volunteer fixer.”
+  complementary “About this booking form”
+    paragraph “This is a demonstration. Alderbank Repair Café is fictional. A booking made here reserves a made-up slot, s…”
+      strong
+  paragraph “Sessions are in the Garden Room at Alderbank Community Hall, 14 Weir Lane, Alderbank. Before you book, chec…”
+    link “check what we fix”
+  region “There is a problem”
+    heading “There is a problem with your booking”  [level 2, focused]
+    paragraph “Nothing has been booked yet. Check these and try again:”
+    list
+      listitem “Enter an email address in the usual form, like name@example.org”
+        link “Enter an email address in the usual form, like name@example.org”
+  region “Booking form”
+    form
+      paragraph “Every question needs an answer.”
+      heading “1. Choose a time”  [level 2]
+      paragraph “Each slot is 30 minutes with a volunteer fixer. Please arrive 10 minutes before yours. Times marked “booked…”
+      group “1. Choose a time”  [described: “Each slot is 30 minutes with a volunteer fixer. Please arrive 10 minutes before yours. Times marked “booked” have gone, and a time is only yours once you press “Book this slot”.”]
+        group “Saturday 16 January 2027, 10am to 1pm”
+          list
+            listitem “10:00am booked”
+              radio “10:00am booked”  [disabled]
+            listitem “10:30am booked”
+              radio “10:30am booked”  [disabled]
+            listitem “11:00am”
+              radio “11:00am”
+            listitem “11:30am booked”
+              radio “11:30am booked”  [disabled]
+            listitem “12 noon booked”
+              radio “12 noon booked”  [disabled]
+            listitem “12:30pm”
+              radio “12:30pm”  [checked]
+        group “Saturday 6 February 2027, 10am to 1pm”
+          list
+            listitem “10:00am booked”
+              radio “10:00am booked”  [disabled]
+            listitem “10:30am”
+              radio “10:30am”
+            listitem “11:00am”
+              radio “11:00am”
+            listitem “11:30am”
+              radio “11:30am”
+            listitem “12 noon”
+              radio “12 noon”
+            listitem “12:30pm”
+              radio “12:30pm”
+      heading “2. What are you bringing?”  [level 2]
+      group “Kind of item”
+        list
+          radio “Lamp or light”  [checked]
+          radio “Small electrical — kettle, toaster, radio, hairdryer”
+          radio “Clothing or textiles”
+          radio “Something else”
+      textbox “What’s wrong with it?”  [required, described: “A few words is plenty — for example, “table lamp flickers, then goes off”.”]
+      heading “3. Your details”  [level 2]
+      textbox “Your name”  [required]
+      textbox “Email address”  [required, invalid, described: “We’d only use it to tell you if the session changes. In this demonstration, no email is sent. Problem: Enter an email address in the usual form, like name@example.org”]
+      paragraph “Demonstration booking. Pressing the button reserves a fictional slot, stored only on the computer running t…”
+        strong
+      paragraph “Book this slot”
+        button “Book this slot”  [described: “Demonstration booking. Pressing the button reserves a fictional slot, stored only on the computer running this site.”]
+  heading “If there is no time that suits”  [level 2]
+  list
+    listitem “Come without a booking. The walk-in tables are first come, first served from 10am.”
+      link “Come without a booking”
+    listitem “Look at all the dates. New dates are listed as soon as the hall confirms them.”
+      link “all the dates”
+    listitem “If it can’t wait, email hello@alderbankrepair.example and ask to be told if a slot is handed back.”
+      link “hello@alderbankrepair.example”
+  heading “Already booked?”  [level 2]
+  paragraph “Find your booking with the reference we gave you.”
+    link “Find your booking”
+contentinfo
+  region “Next session”
+    paragraph “Next session”
+    paragraph “Saturday 16 January 2027, 10am to 1pm”
+      strong
+    paragraph “The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank”
+    paragraph “Dates and booking · Come without a booking”
+      link “Dates and booking”
+      link “Come without a booking”
+  region “Contact”
+    paragraph “Get in touch”
+    paragraph “hello@alderbankrepair.example”
+      link “hello@alderbankrepair.example”
+    paragraph “01632 960 417”
+    paragraph “How to find us · Who we are · Find your booking”
+      link “How to find us”
+      link “Who we are”
+      link “Find your booking”
+  paragraph “Alderbank Repair Café is fictional. This is a demonstration site: nothing you enter leaves the computer it …”
