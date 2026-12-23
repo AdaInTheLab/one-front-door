@@ -74,7 +74,7 @@ Reads the built `dist/` and checks that every internal link leads somewhere, and
 bun run check:browser
 ```
 
-Drives the site in the Chrome or Edge already on your computer (headless, with a throwaway profile): eight journeys with key presses only, then the same eight with JavaScript switched off, then axe-core, a 320px reflow check and the accessibility tree. It takes about a minute. It starts its own copy of the desk on a spare port, so it doesn't disturb one you have running. It rewrites `docs/evidence/` and `docs/screenshots/`.
+Drives the site in the Chrome or Edge already on your computer (headless, with a throwaway profile): eight journeys with key presses only, then the same eight with JavaScript switched off, then axe-core in the light and dark schemes, a 320px reflow check and the accessibility tree. It takes about two minutes. It starts its own copy of the desk on a spare port, so it doesn't disturb one you have running. It rewrites `docs/evidence/` and `docs/screenshots/`.
 
 ```bash
 bun run audit
@@ -101,7 +101,7 @@ repair-cafe/
 ├── src/pages/          The pages, in Markdown
 ├── src/rooms/          The session card, the booking form, the confirmation ticket
 ├── src/layouts/        The page shell
-├── public/             Stylesheet and icon
+├── public/             Stylesheet, typefaces, pictures and icon
 ├── lib/cafe.js         The café's rules: dates, slots, validation, what a page shows
 ├── lib/store.js        The bookings file
 ├── lib/framework.js    The one import of One Front Door
@@ -110,6 +110,16 @@ repair-cafe/
 ├── test/               bun test
 └── docs/               Walkthrough, demo script, evidence, screenshots
 ```
+
+## The design
+
+The look is a repair bench: a dark workbench band cut with pinking shears, paper marked like a cutting mat, sessions as repair tags and a booking as a punched ticket. All of it is one stylesheet, [`public/style.css`](public/style.css). There is still no script on any page.
+
+- **Typefaces** are served by the site itself from `public/fonts/`: Fraunces for headings, Figtree for text, Atkinson Hyperlegible Mono for the booking reference. Each is under the SIL Open Font Licence, and its licence sits next to it. Together they are about 100 kB.
+- **Pictures** are five small SVG files in `public/img/`. Nothing is loaded from another site, which is what the desk's content security policy (`default-src 'self'`) requires.
+- **Dark scheme.** The site follows the visitor's system setting. Both schemes go through the same contrast checks.
+- **Motion** is decoration only: pages cross-fade, the lamp on the home page flickers on once, the ticket prints out, and a stitch sews across the top as you scroll. A browser without these features shows the page still. A visitor who has asked for less motion gets none.
+- **One rule the stylesheet keeps:** nothing that holds text has a background image, and no decoration is laid over text. That keeps every colour pair measurable, so the automated contrast check can't be fooled by a texture.
 
 ## More
 

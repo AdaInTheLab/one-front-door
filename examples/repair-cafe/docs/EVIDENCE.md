@@ -27,7 +27,7 @@ From the top of the repository:
 
 | Command | Result |
 | --- | --- |
-| `bun test` | 212 pass, 0 fail: 172 framework tests and this example’s 40 |
+| `bun test` | 215 pass, 0 fail: 172 framework tests and this example’s 43 |
 | `bun run build` (the documentation site) | Every page passes. Six link warnings, all there before this work: see below |
 
 From `examples/repair-cafe`:
@@ -35,9 +35,9 @@ From `examples/repair-cafe`:
 | Command | Result |
 | --- | --- |
 | `bun run build` | 13 pages, “All pages are habitable” |
-| `bun test` | 40 pass, 0 fail |
+| `bun test` | 43 pass, 0 fail |
 | `bun run check` | 13 pages, 226 internal links, 2 sessions: links lead somewhere, and `llms.txt`, `sitemap.xml`, the JSON-LD and the pages agree with the seed |
-| `bun run check:browser` | 16 of 16 journeys, 0 axe violations across 20 pages and states, 0 layout problems. About a minute |
+| `bun run check:browser` | 16 of 16 journeys, 0 axe violations across 20 pages and states in light, phone and dark runs, 0 layout problems. About two minutes |
 | `bun run audit` | 13 pages, all habitable |
 | `bun run dev` | The static build served on its own, without the desk: pages answer, the form is shown switched off with a note saying how to book instead, and an unknown address gets the not-found page |
 | `bun run start`, then a booking in a browser | Confirmation shown; see “From a fresh clone” |
@@ -64,7 +64,7 @@ From `examples/repair-cafe`:
 
 ## Accessibility
 
-- **axe-core:** 0 violations at 1280×900 and at 390×844, on every page and on the states a visitor can reach: session full, answers refused, slot taken, could not save, booking not found, page not found. Twenty in all.
+- **axe-core:** 0 violations at 1280×900 and at 390×844 in the light scheme, and at 1280×900 in the dark scheme, on every page and on the states a visitor can reach: session full, answers refused, slot taken, could not save, booking not found, page not found. Twenty in all, sixty runs. axe also reported nothing as “needs review”, so no text was left unmeasured behind a texture or a picture.
 - **Reflow:** no page scrolls sideways at 320px wide.
 - **Target size:** every link and control is at least 24 by 24 CSS pixels, or has that much room.
 - **Accessibility tree:** saved for the home page, the lamp page, the confirmation, and the form in four states (as it opens, answers refused, session full, slot taken), in `evidence/ax-*.txt`. They show the landmarks, the heading order, the grouped times with their legend, “booked” as part of a disabled time’s name, and each problem linked to its field.
@@ -103,6 +103,8 @@ The framework changes are in the [friction record](FRICTION.md).
 
 ## From a fresh clone
 
+This was done before the redesign, so its counts are the earlier ones (212 and 40 tests). The redesign has not been through a fresh clone.
+
 The branch was cloned into an empty folder, where Git checks files out with Windows line endings. Then, in order:
 
 1. `bun install` at the top and in `examples/repair-cafe`.
@@ -136,9 +138,12 @@ They are warnings and do not stop the build. I left them.
 - **Round 3’s fixes were not put in front of a new tester.** They are wording changes, checked by the automated suites and by reading the built pages.
 - **One browser engine.** Chrome and the app’s browser pane. Not Firefox, not Safari.
 - **No real phone.** The phone layout was checked at an emulated 390×844 and for reflow at 320px.
+- **The redesign came after the agent runs.** The twelve tester runs used the first, plainer design. The redesign changed the stylesheet and added three wrapper elements to the page shell; the words, links, headings and form controls are the same, and the keyboard journeys, axe and the accessibility-tree outlines were all run again on the new design. No agent tester has used it.
+- **Motion was only watched in Chrome.** The cross-page fade, the lamp, the ticket and the scroll-sewn stitch use features Firefox and Safari may not have. The stylesheet treats them as extras, but that fallback was not looked at in either browser. The reduced-motion, high-contrast (forced colours) and print styles are written and were not tested.
+- **The dark scheme** was checked by axe at desktop width and looked at on three pages. It was not checked at phone width.
 - **One operating system.** Windows only. The repository’s CI runs `bun test` on Linux, but this branch has not been pushed, so it has not run there.
 - **The fresh clone was on the same machine,** with Bun’s download cache already warm. A first install elsewhere needs the network for a handful of small packages.
 - **The starter was installed from a packed file.** The framework is not on a registry, and installing it by folder failed on Windows.
 - **Journeys E and F** (refused answers, failed save) were not given to agent testers.
 - **The desk is a demonstration.** It keeps bookings in one JSON file, has no sign-in, and lets anyone with a reference open that booking. It is not something to put on the internet as it is.
-- **No recording.** There are fourteen screenshots in [`screenshots/`](screenshots/), taken by the scripted run, and a [two-minute script](DEMO-SCRIPT.md).
+- **No recording.** There are seventeen screenshots in [`screenshots/`](screenshots/), taken by the scripted run, and a [two-minute script](DEMO-SCRIPT.md).

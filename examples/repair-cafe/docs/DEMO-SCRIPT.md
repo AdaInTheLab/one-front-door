@@ -86,3 +86,4 @@ bun run reset
 - Open `dist/llms.txt` and `dist/habitability.json`.
 - Run `bun run reset broken`, send the form, and see what the page says when the booking can’t be saved ([screenshot](screenshots/10-could-not-save.png)).
 - Show the phone layout ([home](screenshots/11-phone-home.png), [form](screenshots/12-phone-book.png), [confirmation](screenshots/14-phone-confirmation.png)).
+- Switch your system to its dark scheme and reload ([home](screenshots/15-dark-home.png), [form](screenshots/16-dark-book.png), [confirmation](screenshots/17-dark-confirmation.png)).

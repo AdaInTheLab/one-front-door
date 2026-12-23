@@ -94,3 +94,41 @@ describe('the café builds as an ordinary One Front Door site', () => {
     expect(report.checked.pages).toBe(13);
   });
 });
+
+describe('the design ships with the site and asks nothing of anyone else', () => {
+  // The desk's content security policy is default-src 'self': a typeface or a
+  // picture from anywhere else, or tucked into a data: address, would not load.
+  test('every file the stylesheet points at is in the build', () => {
+    const css = readFileSync(join(out, 'style.css'), 'utf-8');
+    const urls = [...css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map(m => m[1]);
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
+      expect(url.startsWith('/')).toBe(true);
+      expect(url.startsWith('//')).toBe(false);
+      expect(existsSync(join(out, url))).toBe(true);
+    }
+    expect(css).not.toContain('@import');
+  });
+
+  test('each typeface comes with its licence', () => {
+    const css = readFileSync(join(out, 'style.css'), 'utf-8');
+    const fonts = [...css.matchAll(/url\("(\/fonts\/[^"]+\.woff2)"\)/g)].map(m => m[1]);
+    expect(fonts.length).toBe(3);
+    for (const family of ['Fraunces', 'Figtree', 'Atkinson-Hyperlegible-Mono']) {
+      expect(readFileSync(join(out, 'fonts', `LICENSE-${family}.txt`), 'utf-8')).toContain('SIL Open Font License');
+    }
+  });
+
+  test('pages load the stylesheet and preload only fonts that exist; no script, no inline style', () => {
+    for (const slug of ['', 'book', 'what-we-fix/lamps', 'about']) {
+      const html = page(slug);
+      expect(html).toContain('<link rel="stylesheet" href="/style.css">');
+      for (const [, href] of html.matchAll(/<link rel="preload" href="([^"]+)"/g)) {
+        expect(existsSync(join(out, href))).toBe(true);
+      }
+      // The one script element is the framework's JSON-LD: data, never run.
+      expect(html.replace(/<script type="application\/ld\+json">/g, '')).not.toMatch(/<script/i);
+      expect(html).not.toMatch(/\sstyle="/i);
+    }
+  });
+});

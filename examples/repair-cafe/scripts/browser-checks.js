@@ -272,7 +272,35 @@ class Tab {
     await this.send('Emulation.setDeviceMetricsOverride', metrics);
   }
 
+  /** Ask for the light or the dark colour scheme, as a visitor's system would. */
+  async scheme(value) {
+    await this.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] });
+  }
+
+  /**
+   * Wait for the page's own motion to finish: the cross-page transition, the
+   * lamp flicker, the ticket printing out. Only watches; it changes nothing.
+   * Animations tied to scrolling never finish and are left alone.
+   */
+  async settle(limit = 4000) {
+    await this.eval(`Promise.race([
+      new Promise(done => setTimeout(done, ${limit})),
+      (async () => {
+        await document.fonts.ready;
+        for (let pass = 0; pass < 3; pass++) {
+          const moving = document.getAnimations().filter(a =>
+            a.timeline === document.timeline && a.playState !== 'finished' &&
+            Number.isFinite(a.effect?.getComputedTiming().endTime));
+          if (!moving.length) break;
+          await Promise.all(moving.map(a => a.finished.catch(() => {})));
+        }
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      })(),
+    ]).then(() => true)`);
+  }
+
   async screenshot(name, { full = false } = {}) {
+    await this.settle();
     const params = { format: 'png' };
     if (full) {
       const { cssContentSize } = await this.send('Page.getLayoutMetrics');
@@ -293,6 +321,9 @@ async function openTab(cdp) {
   await tab.send('Runtime.enable');
   await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await tab.viewport(DESKTOP);
+  // Say which colour scheme is wanted, so the run does not inherit whichever
+  // one the computer it happens to run on is set to.
+  await tab.scheme('light');
   return tab;
 }
 
@@ -670,6 +701,7 @@ async function runJourneys(tab, desk, base, mode) {
 const AXE_SOURCE = () => readFileSync(join(ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf-8');
 
 async function axe(tab) {
+  await tab.settle(); // contrast is measured on the finished page, not mid-fade
   await tab.eval(`${AXE_SOURCE()}; true`);
   return tab.eval(`axe.run(document, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
@@ -743,6 +775,8 @@ async function axOutline(tab) {
   return lines.join('\n');
 }
 
+const AXE_RUNS = ['desktop', 'phone', 'dark'];
+
 async function runMachineChecks(tab, desk, base) {
   const staticPages = ['/', '/sessions', '/sessions/without-booking', '/what-we-fix', '/what-we-fix/lamps',
     '/what-we-fix/small-electricals', '/what-we-fix/clothes-and-textiles', '/what-we-fix/cannot-accept',
@@ -788,13 +822,15 @@ async function runMachineChecks(tab, desk, base) {
   let axeVersion = '';
   for (const state of states) {
     const entry = { page: state.label, axe: {}, layout: {} };
-    for (const [size, metrics] of [['desktop', DESKTOP], ['phone', PHONE]]) {
+    for (const [size, metrics, scheme] of [['desktop', DESKTOP, 'light'], ['phone', PHONE, 'light'], ['dark', DESKTOP, 'dark']]) {
       await tab.viewport(metrics);
+      await tab.scheme(scheme);
       await state.setup();
       const result = await axe(tab);
       axeVersion = result.version;
       entry.axe[size] = { passes: result.passes, violations: result.violations, incomplete: result.incomplete };
     }
+    await tab.scheme('light');
     // Reflow: 320 CSS pixels wide, the width WCAG 1.4.10 asks for.
     await tab.viewport({ width: 320, height: 640, deviceScaleFactor: 1, mobile: true });
     await state.setup();
@@ -812,7 +848,7 @@ async function runMachineChecks(tab, desk, base) {
       entry.outline = `docs/evidence/${outlineName}.txt`;
     }
     pages.push(entry);
-    const bad = entry.axe.desktop.violations.length + entry.axe.phone.violations.length;
+    const bad = AXE_RUNS.reduce((n, run) => n + entry.axe[run].violations.length, 0);
     console.log(`    ${bad === 0 && !entry.layout.scrollsSideways && entry.layout.smallTargets.length === 0 ? '✓' : '✗'} ${state.label}`);
   }
 
@@ -833,6 +869,16 @@ async function runMachineChecks(tab, desk, base) {
   await tab.goto(`${base}/book?item=lamp`);
   await tab.tabTo((f) => f.field === 'slot');
   await tab.screenshot('03-book-form-focus', { full: true });
+
+  // The same pages as a visitor whose system asks for a dark scheme sees them.
+  await tab.scheme('dark');
+  await tab.goto(`${base}/`);
+  await tab.screenshot('15-dark-home');
+  await tab.goto(`${base}/book?item=lamp`);
+  await tab.screenshot('16-dark-book', { full: true });
+  await tab.goto(`${base}/booking/ARC-4T9KMW`);
+  await tab.screenshot('17-dark-confirmation', { full: true });
+  await tab.scheme('light');
 
   return { axeVersion, pages };
 }
@@ -869,15 +915,16 @@ function markdown(report) {
   }
 
   out.push('## axe-core, reflow and target size', '');
-  out.push('axe-core rules tagged WCAG 2.0/2.1/2.2 A and AA plus best practice, at 1280×900 and 390×844. ' +
+  out.push('axe-core rules tagged WCAG 2.0/2.1/2.2 A and AA plus best practice, at 1280×900 and 390×844 in the light scheme, and at 1280×900 in the dark scheme. ' +
+    'Each run waits for the page’s own motion to finish first. “Needs review” lists rules axe could not decide by itself, in any of the three runs. ' +
     'Reflow is checked at 320 CSS pixels wide; targets (menu links, buttons, fields, choice rows) must be at least 24×24.', '');
-  out.push('| Page or state | axe violations (desktop / phone) | axe “needs review” | Scrolls sideways at 320px | Targets under 24px |', '| --- | --- | --- | --- | --- |');
+  out.push('| Page or state | axe violations (desktop / phone / dark) | axe “needs review” | Scrolls sideways at 320px | Targets under 24px |', '| --- | --- | --- | --- | --- |');
   for (const p of report.machine.pages) {
-    const review = [...new Set([...p.axe.desktop.incomplete, ...p.axe.phone.incomplete].map(i => i.id))];
-    out.push(`| ${p.page} | ${p.axe.desktop.violations.length} / ${p.axe.phone.violations.length} | ${review.length ? review.join(', ') : 'none'} | ${p.layout.scrollsSideways ? '**yes**' : 'no'} | ${p.layout.smallTargets.length ? p.layout.smallTargets.join('; ') : 'none'} |`);
+    const review = [...new Set(AXE_RUNS.flatMap(run => p.axe[run].incomplete).map(i => i.id))];
+    out.push(`| ${p.page} | ${AXE_RUNS.map(run => p.axe[run].violations.length).join(' / ')} | ${review.length ? review.join(', ') : 'none'} | ${p.layout.scrollsSideways ? '**yes**' : 'no'} | ${p.layout.smallTargets.length ? p.layout.smallTargets.join('; ') : 'none'} |`);
   }
   out.push('');
-  const violations = report.machine.pages.flatMap(p => [...p.axe.desktop.violations, ...p.axe.phone.violations].map(v => `- ${p.page}: ${v.id} (${v.impact}) — ${v.help}: ${v.nodes.join(', ')}`));
+  const violations = report.machine.pages.flatMap(p => AXE_RUNS.flatMap(run => p.axe[run].violations).map(v => `- ${p.page}: ${v.id} (${v.impact}) — ${v.help}: ${v.nodes.join(', ')}`));
   if (violations.length) out.push('### Violations', '', ...new Set(violations), '');
 
   out.push('## Accessibility tree', '');
@@ -936,7 +983,7 @@ async function main() {
     writeFileSync(join(EVIDENCE, 'browser-checks.md'), markdown(report));
 
     const journeysFailed = [...keyboard, ...noScript].filter(j => !j.passed).length;
-    const violations = machine.pages.reduce((n, p) => n + p.axe.desktop.violations.length + p.axe.phone.violations.length, 0);
+    const violations = machine.pages.reduce((n, p) => n + AXE_RUNS.reduce((m, run) => m + p.axe[run].violations.length, 0), 0);
     const layout = machine.pages.filter(p => p.layout.scrollsSideways || p.layout.smallTargets.length > 0).length;
     failed = journeysFailed > 0 || violations > 0 || layout > 0;
 

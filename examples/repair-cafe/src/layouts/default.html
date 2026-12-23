@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{description}">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preload" href="/fonts/fraunces-latin-soft-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script type="application/ld+json">
@@ -16,12 +19,13 @@
 
   <a href="#main" class="skip-link">Skip to main content</a>
 
+  <div class="bench">
   <header class="site-header" role="banner">
     <a href="/" class="site-name"{home-current}>
       <svg class="site-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" focusable="false">
         <path d="M6 9.5A3.5 3.5 0 0 1 9.5 6h14.6a3.5 3.5 0 0 1 2.5 1L35 15.4a3.5 3.5 0 0 1 0 5L26.6 33a3.5 3.5 0 0 1-2.5 1H9.5A3.5 3.5 0 0 1 6 30.5z" fill="currentColor"/>
-        <circle cx="13" cy="20" r="3" fill="#fbf7ee"/>
-        <path d="M19 15.5h8M19 20h9M19 24.5h6" stroke="#fbf7ee" stroke-width="2" stroke-linecap="round"/>
+        <circle class="site-mark-hole" cx="13" cy="20" r="3"/>
+        <path class="site-mark-lines" d="M19 15.5h8M19 20h9M19 24.5h6" fill="none" stroke-width="2" stroke-linecap="round"/>
       </svg>
       <span>{site-name}</span>
     </a>
@@ -34,11 +38,16 @@
   </header>
 
   {breadcrumbs}
+  </div>
 
   <main id="main">
+    <div class="page-head">
     <h1>{heading}</h1>
     <p class="lede">{purpose}</p>
+    </div>
+    <div class="page-body">
     {content}
+    </div>
   </main>
 
   <footer class="site-footer">

@@ -31,17 +31,17 @@ main
   article
     heading “You’re booked: Saturday 16 January 2027 at 10:00am”  [level 2]
     DescriptionList
-      term “Booking reference”
+      term “BOOKING REFERENCE”
       definition “ARC-4T9KMW”
         strong
-      term “When”
+      term “WHEN”
       definition “Saturday 16 January 2027 at 10:00am. Please arrive by 9:50am.”
-      term “Where”
+      term “WHERE”
       definition “The Garden Room, Alderbank Community Hall, 14 Weir Lane, Alderbank. How to find us”
         link “How to find us”
-      term “Bringing”
+      term “BRINGING”
       definition “Small electrical — kettle, toaster, radio, hairdryer — “Toaster only browns one side.””
-      term “Booked for”
+      term “BOOKED FOR”
       definition “Priya Nair”
     heading “What happens next”  [level 3]
     list

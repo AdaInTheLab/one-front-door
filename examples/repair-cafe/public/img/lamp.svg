@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 360" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A mended table lamp: the café's stand-in for everything that comes through the door. -->
+  <path d="M22 318h236" stroke="#f8f1e0" stroke-opacity=".5" stroke-width="5" stroke-dasharray="14 12"/>
+  <path d="M220 300c38 0 30 34 62 34h22" stroke="#f8f1e0" stroke-width="5"/>
+  <path d="M304 322h14a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-14z" fill="#f8f1e0" stroke="#f8f1e0" stroke-width="4"/>
+  <path d="M326 329h10M326 339h10" stroke="#f8f1e0" stroke-width="4"/>
+  <path d="M96 300c0-20 28-34 64-34s64 14 64 34z" fill="#143433" stroke="#f8f1e0" stroke-width="6"/>
+  <path d="M160 266V168" stroke="#f8f1e0" stroke-width="9"/>
+  <g transform="rotate(-24 160 222)">
+    <rect x="138" y="211" width="44" height="22" rx="6" fill="#f8f1e0" stroke="#f8f1e0" stroke-width="3"/>
+    <rect x="152" y="213" width="16" height="18" rx="2" fill="#e3b04b"/>
+    <path d="M143 218v.1M143 226v.1M177 218v.1M177 226v.1" stroke="#143433" stroke-width="3"/>
+  </g>
+  <path d="M196 168v34" stroke="#f8f1e0" stroke-width="3" stroke-dasharray="1 7"/>
+  <circle cx="196" cy="210" r="5" fill="#f8f1e0"/>
+  <path d="M112 52h96a8 8 0 0 1 7.500 5.200L256 157a8 8 0 0 1-7.500 11H71.500a8 8 0 0 1-7.500-11L104.500 57.200A8 8 0 0 1 112 52z" fill="#e3b04b" stroke="#f8f1e0" stroke-width="6"/>
+  <path d="M98 150h124" stroke="#143433" stroke-opacity=".55" stroke-width="4" stroke-dasharray="10 9"/>
+  <path d="M44 34l10 14M20 84l16 6M296 84l-16 6M276 34l-10 14M160 14v16" stroke="#e3b04b" stroke-width="5"/>
+</svg>

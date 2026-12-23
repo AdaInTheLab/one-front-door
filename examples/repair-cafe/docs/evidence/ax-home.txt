@@ -36,17 +36,17 @@ main
     link “Find your booking”
   heading “How a repair works”  [level 2]
   list
-    listitem “Check we can take it. Lamps, toasters, radios, coats and jeans: yes. Microwaves and anything gas: no. The f…”
+    listitem “1Check we can take it. Lamps, toasters, radios, coats and jeans: yes. Microwaves and anything gas: no. The …”
       strong
       link “what we fix”
-    listitem “Book a 30-minute slot, or come without a booking and wait for a free table.”
+    listitem “2Book a 30-minute slot, or come without a booking and wait for a free table.”
       strong
       link “come without a booking”
-    listitem “Bring it in with whatever goes with it: the bulb, the lead, the missing button.”
+    listitem “3Bring it in with whatever goes with it: the bulb, the lead, the missing button.”
       strong
-    listitem “Sit down with a volunteer fixer. You stay with your item the whole time. We take it apart together, and you…”
+    listitem “4Sit down with a volunteer fixer. You stay with your item the whole time. We take it apart together, and yo…”
       strong
-    listitem “Take it home working, or knowing exactly what part it needs.”
+    listitem “5Take it home working, or knowing exactly what part it needs.”
       strong
   paragraph “Repairs are free. There is a donations tin by the tea urn, and it pays for the fuses, thread and solder.”
   heading “Why we do it”  [level 2]

@@ -1,32 +1,129 @@
 /*
  * Alderbank Repair Café
  *
- * The look is a repair ticket: warm paper, dark ink, one rust-red for the
- * things you can act on, and a running stitch where a rule would go.
- * System fonts only, and no script — nothing here waits on a download.
+ * The look is a repair bench. A dark workbench band across the top of every
+ * page, cut along the bottom with pinking shears. Paper below it, marked
+ * like a cutting mat. Sessions are repair tags, a booking is a ticket with
+ * its corners punched, and a running stitch goes wherever a rule would.
+ *
+ * No script. Three typefaces, served from this site. Everything that moves
+ * stops for anyone who has asked their device for less motion.
+ *
+ * One rule this file keeps for the automated contrast checks: nothing that
+ * holds text has a background image, and no decoration is laid over text.
+ * Textures and edges sit on their own boxes, so every colour pair can be
+ * measured.
  */
 
-:root {
-  --paper: #fbf7ee;
-  --card: #ffffff;
-  --ink: #1f2a2e;
-  --ink-soft: #4a5559;
-  --rust: #b8431c;
-  --rust-dark: #8f3110;
-  --teal: #1d5c5a;
-  --line: #cfc4ad;
-  --note: #fff3c9;
-  --note-edge: #7a5b00;
-  --error: #a4260f;
-  --error-bg: #fdece7;
-  --picked: #fde6da;
+/* ── Typefaces (SIL Open Font Licence; licences are in /fonts) ───────── */
 
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-
-  --measure: 42rem;
-  color-scheme: light;
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/fraunces-latin-soft-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* How brightly the lamp on the home page is lit. */
+@property --glow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/* ── Colours ────────────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: light dark;
+
+  --paper: #f6eedc;
+  --card: #fffdf7;
+  --field: #ffffff;
+  --ink: #1b2427;
+  --ink-soft: #465257;
+  --rust: #b23c16;
+  --rust-dark: #8a2c0d;
+  --rust-deep: #6e220a;
+  --on-rust: #ffffff;
+  --teal: #0e5754;
+  --gold: #e3b04b;
+  --on-gold: #1b2427;
+  --line: #cdbf9f;
+  --note: #ffeaa3;
+  --note-edge: #7a5a00;
+  --error: #9f240c;
+  --error-bg: #fdeae3;
+  --picked: #fbdccb;
+  --booked: #ebe2cc;
+  --hard: #1b2427;
+  --grid: rgb(27 36 39 / 0.035);
+
+  /* The bench is the same in the light and in the dark. */
+  --bench: #143433;
+  --bench-deep: #0f2928;
+  --bench-ink: #f8f1e0;
+  --bench-soft: #c5d6cf;
+  --bench-line: rgb(248 241 224 / 0.3);
+
+  --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  --container: 66rem;
+  --measure: 41rem;
+  --gutter: clamp(1.1rem, 4vw, 2rem);
+  --pad: max(var(--gutter), calc((100vw - var(--container)) / 2));
+
+  --focus: var(--ink);
+  --focus-gap: var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161c1e;
+    --card: #20292c;
+    --field: #11171a;
+    --ink: #f3ecdd;
+    --ink-soft: #b7c3c1;
+    --rust: #ff8f63;
+    --rust-dark: #ffa27c;
+    --rust-deep: #a8431f;
+    --on-rust: #1d0c05;
+    --teal: #84d6cc;
+    --line: #56646a;
+    --note: #3a3110;
+    --note-edge: #e3b04b;
+    --error: #ffa08a;
+    --error-bg: #3b1a13;
+    --picked: #4d2515;
+    --booked: #1a2123;
+    --hard: #000000;
+    --grid: rgb(243 236 221 / 0.03);
+    --bench-deep: #0d2423;
+  }
+}
+
+/* ── Base ───────────────────────────────────────────────────────────── */
 
 *,
 *::before,
@@ -37,10 +134,14 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 1rem;
+  scroll-padding-top: 1.5rem;
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
@@ -49,13 +150,37 @@ body {
   line-height: 1.6;
 }
 
+/* The cutting mat: a faint grid behind the whole page, on a box of its own. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 1.75rem 1.75rem;
+  pointer-events: none;
+}
+
+main {
+  flex: 1;
+}
+
 /* ── Focus: the same strong ring everywhere ─────────────────────────── */
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--paper);
-  border-radius: 3px;
+  box-shadow: 0 0 0 3px var(--focus-gap);
+  border-radius: 4px;
+}
+
+.bench,
+.page-head,
+.site-footer {
+  --focus: var(--gold);
+  --focus-gap: var(--bench);
 }
 
 h2:focus-visible {
@@ -66,18 +191,18 @@ h2:focus-visible {
 .skip-link {
   position: absolute;
   left: 0.75rem;
-  top: -4rem;
-  z-index: 10;
-  padding: 0.6rem 1rem;
-  background: var(--ink);
-  color: var(--paper);
+  top: -5rem;
+  z-index: 30;
+  padding: 0.7rem 1.1rem;
+  background: var(--gold);
+  color: var(--on-gold);
   font-weight: 700;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 10px 10px;
 }
 
 .skip-link:focus {
   top: 0;
-  outline-color: var(--rust);
+  outline-color: var(--bench-ink);
 }
 
 /* ── Links and buttons ──────────────────────────────────────────────── */
@@ -85,46 +210,69 @@ h2:focus-visible {
 a {
   color: var(--teal);
   text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
 }
 
 a:hover {
   color: var(--ink);
-  text-decoration-thickness: 0.16em;
+  text-decoration-thickness: 0.18em;
 }
 
-.button,
-nav[aria-label="Main"] li:last-child a {
+.button {
   display: inline-block;
-  padding: 0.7rem 1.25rem;
-  border: 2px solid var(--rust);
-  border-radius: 8px;
+  padding: 0.75rem 1.35rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
   background: var(--rust);
-  color: #ffffff;
+  box-shadow: 0 4px 0 var(--rust-deep);
+  color: var(--on-rust);
   font: inherit;
   font-weight: 700;
   line-height: 1.3;
   text-decoration: none;
   cursor: pointer;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 90ms ease-out;
 }
 
-.button:hover,
-nav[aria-label="Main"] li:last-child a:hover {
+.button:hover {
   background: var(--rust-dark);
-  border-color: var(--rust-dark);
-  color: #ffffff;
+  color: var(--on-rust);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--rust-deep);
 }
 
-/* ── Header ─────────────────────────────────────────────────────────── */
+.button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--rust-deep);
+}
+
+.button:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-gap);
+}
+
+.button:disabled {
+  background: var(--booked);
+  box-shadow: none;
+  color: var(--ink-soft);
+  border: 2px dashed var(--line);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── The bench: site name, menu, breadcrumbs ────────────────────────── */
+
+.bench,
+.page-head {
+  background: var(--bench);
+  color: var(--bench-ink);
+}
 
 .site-header {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 1.5rem;
-  max-width: 68rem;
-  margin: 0 auto;
-  padding: 1rem 1.25rem 0.9rem;
+  padding: 1.1rem var(--pad) 0;
 }
 
 .site-name {
@@ -133,31 +281,52 @@ nav[aria-label="Main"] li:last-child a:hover {
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.2;
+  gap: 0.65rem;
+  color: var(--bench-ink);
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
   text-decoration: none;
+}
+
+.site-name:hover {
+  color: var(--bench-ink);
 }
 
 .site-name:hover span {
   text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 0.12em;
 }
 
 .site-mark {
   flex: none;
-  color: var(--rust);
+  color: var(--gold);
+  transition: transform 200ms ease-out;
+}
+
+.site-name:hover .site-mark {
+  transform: rotate(-8deg);
+}
+
+.site-mark-hole {
+  fill: var(--bench);
+}
+
+.site-mark-lines {
+  stroke: var(--bench);
 }
 
 /* What this place is, on every page: someone may land on any of them. */
 .site-strapline {
   grid-column: 1;
   grid-row: 2;
-  margin: 0.1rem 0 0;
-  padding-left: calc(34px + 0.6rem);
-  color: var(--ink-soft);
+  margin: 0.15rem 0 0;
+  padding-left: calc(34px + 0.65rem);
+  color: var(--bench-soft);
   font-size: 0.95rem;
   line-height: 1.3;
 }
@@ -172,7 +341,7 @@ nav[aria-label="Main"] ul {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.35rem;
+  gap: 0.25rem 0.3rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -180,68 +349,69 @@ nav[aria-label="Main"] ul {
 
 nav[aria-label="Main"] a {
   display: inline-block;
-  padding: 0.55rem 0.7rem;
-  border-radius: 6px;
-  color: var(--ink);
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  color: var(--bench-ink);
   font-weight: 600;
   text-decoration: none;
 }
 
 nav[aria-label="Main"] a:hover {
+  color: var(--bench-ink);
   text-decoration: underline;
-  text-decoration-thickness: 0.14em;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 0.16em;
+  text-underline-offset: 0.32em;
 }
 
 /* Where you are: the page itself, or the section it sits in. */
 nav[aria-label="Main"] a[aria-current] {
   text-decoration: underline;
-  text-decoration-color: var(--rust);
+  text-decoration-color: var(--gold);
   text-decoration-thickness: 0.2em;
-  text-underline-offset: 0.3em;
+  text-underline-offset: 0.32em;
 }
 
+/* The last thing in the menu is the thing most people came to do. */
 nav[aria-label="Main"] li:last-child {
-  margin-left: 0.4rem;
+  margin-left: 0.5rem;
 }
 
 nav[aria-label="Main"] li:last-child a {
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 700;
+  transition: transform 90ms ease-out;
+}
+
+nav[aria-label="Main"] li:last-child a:hover {
+  color: var(--on-gold);
+  text-decoration: none;
+  transform: translateY(-1px);
 }
 
 nav[aria-label="Main"] li:last-child a[aria-current] {
-  background: var(--paper);
-  color: var(--rust-dark);
+  background: transparent;
+  color: var(--gold);
   text-decoration: none;
 }
 
 /* A running stitch under the header. */
-.site-header + *,
-.site-header + nav + * {
-  border-top: 0;
-}
-
-body > main,
-body > .breadcrumbs {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
-}
-
-body > .breadcrumbs {
-  padding-top: 0.9rem;
-}
-
 .site-header::after {
   content: "";
   grid-column: 1 / -1;
   grid-row: 3;
   height: 0;
-  margin-top: 0.7rem;
-  border-top: 2px dashed var(--line);
+  margin-top: 1rem;
+  border-top: 2px dashed var(--bench-line);
 }
 
-/* ── Breadcrumbs ────────────────────────────────────────────────────── */
+.breadcrumbs {
+  padding: 0.9rem var(--pad) 0;
+}
 
 .breadcrumb-list {
   display: flex;
@@ -253,54 +423,122 @@ body > .breadcrumbs {
   font-size: 0.95rem;
 }
 
+.breadcrumb-list a {
+  color: var(--bench-ink);
+}
+
 .breadcrumb-list li + li::before {
   content: "";
   display: inline-block;
   width: 0.45em;
   height: 0.45em;
   margin: 0 0.65em 0.12em 0.45em;
-  border-top: 2px solid var(--ink-soft);
-  border-right: 2px solid var(--ink-soft);
+  border-top: 2px solid var(--gold);
+  border-right: 2px solid var(--gold);
   transform: rotate(45deg);
 }
 
 .breadcrumb-list [aria-current] {
-  color: var(--ink-soft);
+  color: var(--bench-soft);
 }
 
-/* ── Main column ────────────────────────────────────────────────────── */
+/* ── The top of each page: what it is, in one line ──────────────────── */
 
-main {
-  padding-top: 1.75rem;
-  padding-bottom: 3.5rem;
+.page-head {
+  padding: 2.25rem var(--pad) 2.75rem;
 }
 
-.breadcrumbs + main {
-  padding-top: 1rem;
+.bench:has(.breadcrumbs) + main .page-head {
+  padding-top: 1.25rem;
 }
 
 h1,
 h2,
-h3 {
-  font-family: var(--serif);
-  line-height: 1.2;
+h3,
+legend {
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
 h1 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3rem);
-  letter-spacing: -0.01em;
+  max-width: 20ch;
+  margin: 0;
+  font-size: clamp(2.3rem, 1.5rem + 3.6vw, 3.6rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+
+/* A short run of gold stitching under the title. */
+h1::after {
+  content: "";
+  display: block;
+  width: 5.5rem;
+  margin-top: 1.1rem;
+  border-top: 5px dashed var(--gold);
+}
+
+.lede {
+  max-width: 36rem;
+  margin: 1.1rem 0 0;
+  color: var(--bench-ink);
+  font-size: 1.3rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* The home page says it louder, and has a lamp on the bench. */
+body:has(.site-name[aria-current]) .page-head {
+  padding-top: 3rem;
+  padding-bottom: 3.5rem;
+}
+
+body:has(.site-name[aria-current]) h1 {
+  max-width: 13ch;
+  font-size: clamp(2.8rem, 1.4rem + 6.4vw, 5.25rem);
+  font-weight: 700;
+  line-height: 0.98;
+}
+
+/* The bottom of the bench, cut with pinking shears. */
+.page-body::before {
+  content: "";
+  display: block;
+  height: 14px;
+  margin: 0 calc(-1 * var(--pad));
+  background: conic-gradient(from -45deg at 50% 100%, var(--bench) 90deg, transparent 0) 50% 0 / 28px 14px repeat-x;
+}
+
+/* ── The page itself ────────────────────────────────────────────────── */
+
+.page-body {
+  padding: 0 var(--pad) 4rem;
+  /* An email address is one long word: let it break before it pushes the
+     page sideways on a narrow phone. */
+  overflow-wrap: break-word;
+}
+
+.page-body > * {
+  max-width: var(--measure);
+}
+
+.page-body > :nth-child(1) {
+  margin-top: 2.25rem;
 }
 
 h2 {
-  margin: 2.6rem 0 0.75rem;
-  font-size: clamp(1.45rem, 1.2rem + 1.1vw, 1.8rem);
+  margin: 3rem 0 0.85rem;
+  font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.05rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 h3 {
   margin: 1.75rem 0 0.5rem;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
+  font-weight: 600;
 }
 
 p,
@@ -314,53 +552,179 @@ p:empty {
   display: none;
 }
 
-.lede {
-  margin-bottom: 1.5rem;
-  color: var(--ink-soft);
-  font-size: 1.25rem;
-  line-height: 1.5;
+strong {
+  font-weight: 700;
 }
 
-main ul,
-main ol {
-  padding-left: 1.4rem;
+.page-body ul,
+.page-body ol {
+  padding-left: 1.5rem;
 }
 
-main li {
-  margin-bottom: 0.45rem;
+.page-body li {
+  margin-bottom: 0.5rem;
 }
 
-main li::marker {
+.page-body li::marker {
   color: var(--rust);
   font-weight: 700;
 }
 
+.page-body ol {
+  padding-left: 2.6rem;
+  list-style: decimal-leading-zero;
+}
+
+.page-body ol > li {
+  padding-left: 0.35rem;
+}
+
+.page-body ol > li::marker {
+  font-family: var(--display);
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
 address {
-  margin: 0 0 1.1rem;
-  padding: 1rem 1.25rem;
-  border-left: 6px solid var(--rust);
+  margin: 0 0 1.4rem;
+  padding: 1.1rem 1.35rem;
+  border: 2px solid var(--ink);
+  border-left: 14px solid var(--rust);
+  border-radius: 12px;
   background: var(--card);
+  box-shadow: 5px 5px 0 var(--hard);
   font-style: normal;
   font-size: 1.2rem;
   line-height: 1.5;
 }
 
-/* ── Session cards: a repair ticket ─────────────────────────────────── */
+/* ── How a repair works: five cards, numbered ───────────────────────── */
+
+#how-it-works + ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  max-width: none;
+  margin-bottom: 1.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+#how-it-works + ol > li {
+  margin: 0;
+  padding: 1.1rem 1.25rem 1.2rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  counter-increment: step;
+}
+
+#how-it-works + ol > li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--rust);
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── What we fix: three doors ───────────────────────────────────────── */
+
+#most + ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.1rem;
+  max-width: none;
+  margin-bottom: 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+#most + ul > li {
+  margin: 0;
+  padding: 1.2rem 1.25rem 1.3rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 5px 5px 0 var(--hard);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+#most + ul > li:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--hard);
+}
+
+#most + ul > li::before {
+  content: "";
+  display: block;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 0.6rem;
+  background: var(--rust);
+  -webkit-mask: url("/img/icon-lamp.svg") center / contain no-repeat;
+  mask: url("/img/icon-lamp.svg") center / contain no-repeat;
+}
+
+#most + ul > li:has(a[href$="/small-electricals"])::before {
+  -webkit-mask-image: url("/img/icon-toaster.svg");
+  mask-image: url("/img/icon-toaster.svg");
+}
+
+#most + ul > li:has(a[href$="/clothes-and-textiles"])::before {
+  -webkit-mask-image: url("/img/icon-button.svg");
+  mask-image: url("/img/icon-button.svg");
+}
+
+#most + ul a {
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* ── Session cards: a repair tag ────────────────────────────────────── */
 
 .session-card {
-  position: relative;
-  margin: 0 0 1.25rem;
-  padding: 1.25rem 1.4rem 1.35rem;
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  max-width: 44rem;
+  margin: 0 0 1.5rem;
   border: 2px solid var(--ink);
-  border-top-width: 12px;
-  border-top-color: var(--rust);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--card);
+  box-shadow: 6px 6px 0 var(--hard);
+  overflow: hidden;
+}
+
+/* The stub of the tag, with its punched hole. */
+.session-card::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  border-right: 3px dashed var(--card);
+  background:
+    radial-gradient(circle at 50% 1.75rem, var(--paper) 0.42rem, var(--ink) 0.42rem, var(--ink) 0.56rem, transparent 0.58rem),
+    var(--rust);
+}
+
+.session-card > * {
+  grid-column: 2;
+  margin-left: 1.3rem;
+  margin-right: 1.3rem;
 }
 
 .session-card h3 {
-  margin: 0 0 0.35rem;
-  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 1.9rem);
+  margin-top: 1.25rem;
+  margin-bottom: 0.35rem;
+  font-size: clamp(1.55rem, 1.2rem + 1.6vw, 2.1rem);
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .session-when,
@@ -369,31 +733,49 @@ address {
   font-size: 1.15rem;
 }
 
+.session-when {
+  font-weight: 700;
+}
+
 .session-where {
-  margin-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  color: var(--ink-soft);
 }
 
 .session-places {
-  margin-bottom: 1rem;
-  padding-top: 0.85rem;
+  margin-bottom: 1.1rem;
+  padding-top: 0.9rem;
   border-top: 2px dashed var(--line);
+}
+
+.session-places strong {
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.session-full strong {
+  color: var(--error);
 }
 
 .session-action {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem 1.25rem;
-  margin: 0;
+  gap: 0.9rem 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
 /* ── Notices ────────────────────────────────────────────────────────── */
 
 .demo-notice,
 .demo-note,
-.desk-note {
-  padding: 0.85rem 1.1rem;
-  border-left: 6px solid var(--note-edge);
+.desk-note,
+.slots-note {
+  padding: 0.9rem 1.15rem;
+  border: 2px dashed var(--note-edge);
+  border-radius: 10px;
   background: var(--note);
 }
 
@@ -407,22 +789,24 @@ address {
 
 .error-summary,
 .notice {
-  margin: 0 0 1.75rem;
-  padding: 1.1rem 1.25rem 0.4rem;
+  margin: 0 0 2rem;
+  padding: 1.25rem 1.4rem 0.5rem;
   border: 3px solid var(--error);
-  border-radius: 10px;
+  border-radius: 16px;
   background: var(--error-bg);
+  box-shadow: 6px 6px 0 var(--error);
 }
 
 .notice {
   border-color: var(--ink);
   background: var(--card);
+  box-shadow: 6px 6px 0 var(--hard);
 }
 
 .error-summary h2,
 .notice h2 {
   margin-top: 0;
-  font-size: 1.4rem;
+  font-size: 1.5rem;
 }
 
 .error-summary a {
@@ -434,6 +818,16 @@ address {
 
 form {
   margin: 0 0 2rem;
+}
+
+.booking-form h2 {
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 3px dashed var(--line);
+}
+
+.booking-form h2:first-of-type {
+  margin-top: 1.5rem;
 }
 
 .field {
@@ -466,18 +860,20 @@ input[type="text"],
 input[type="email"],
 textarea {
   width: 100%;
-  min-height: 3rem;
-  padding: 0.6rem 0.75rem;
+  min-height: 3.1rem;
+  padding: 0.65rem 0.8rem;
   border: 2px solid var(--ink);
-  border-radius: 6px;
-  background: var(--card);
+  border-radius: 10px;
+  background: var(--field);
   color: var(--ink);
   font: inherit;
 }
 
 input[type="text"]#ref {
   max-width: 16rem;
-  letter-spacing: 0.05em;
+  font-family: var(--mono);
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -494,28 +890,26 @@ textarea:focus-visible {
 
 fieldset {
   min-width: 0;
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.6rem;
   padding: 0;
   border: 0;
 }
 
 legend {
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.7rem;
   padding: 0;
-  font-family: var(--serif);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
+  font-weight: 600;
 }
 
 .slots-note {
-  padding: 0.75rem 1rem;
-  border-left: 6px solid var(--ink);
-  background: var(--card);
+  border-style: solid;
 }
 
 ul.slots,
 ul.choices {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.6rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -536,8 +930,15 @@ ul.choices li {
   align-items: center;
   margin: 0;
   border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: var(--card);
+  border-radius: 12px;
+  background: var(--field);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 90ms ease-out;
+}
+
+ul.slots li:has(input:enabled):hover,
+ul.choices li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 var(--hard);
 }
 
 ul.slots input,
@@ -545,14 +946,14 @@ ul.choices input {
   flex: none;
   width: 1.4rem;
   height: 1.4rem;
-  margin: 0 0 0 0.8rem;
+  margin: 0 0 0 0.85rem;
   accent-color: var(--rust);
 }
 
 ul.slots label,
 ul.choices label {
   flex: 1;
-  padding: 0.75rem 0.8rem 0.75rem 0.65rem;
+  padding: 0.8rem 0.85rem 0.8rem 0.65rem;
   cursor: pointer;
 }
 
@@ -560,12 +961,13 @@ ul.slots li:has(input:checked),
 ul.choices li:has(input:checked) {
   border-color: var(--rust);
   background: var(--picked);
-  box-shadow: inset 0 0 0 1px var(--rust);
+  box-shadow: inset 0 0 0 1px var(--rust), 0 3px 0 var(--rust);
+  transform: translateY(-2px);
 }
 
 ul.slots li:has(input:focus-visible),
 ul.choices li:has(input:focus-visible) {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -577,7 +979,7 @@ ul.choices li:has(input:focus-visible) input {
 
 ul.slots li:has(input:disabled) {
   border: 2px dashed var(--line);
-  background: transparent;
+  background: var(--booked);
 }
 
 ul.slots input:disabled + label {
@@ -596,7 +998,7 @@ ul.slots input:disabled + label {
 }
 
 .demo-note {
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .form-action {
@@ -604,62 +1006,152 @@ ul.slots input:disabled + label {
 }
 
 button.button {
-  min-height: 3.25rem;
-  padding: 0.8rem 1.6rem;
-  font-size: 1.15rem;
+  min-height: 3.4rem;
+  padding: 0.85rem 1.75rem;
+  font-size: 1.2rem;
 }
 
 /* ── The booking ticket ─────────────────────────────────────────────── */
 
+/*
+ * Three pieces stacked with no gap: a bench-coloured head, the details,
+ * and what happens next. The corners where the first two meet are cut
+ * away, so the ticket has a punched notch on each side of its perforation.
+ * The shadow is drawn from the cut shape, so it has the notches too.
+ */
 .booking-ticket {
-  margin: 0 0 2rem;
-  padding: 1.25rem 1.4rem 0.75rem;
-  border: 2px solid var(--ink);
-  border-top: 12px solid var(--teal);
-  border-radius: 12px;
-  background: var(--card);
+  max-width: 44rem;
+  margin: 0 0 2.5rem;
+  filter: drop-shadow(6px 6px 0 var(--hard));
 }
 
-.booking-ticket h2 {
-  margin-top: 0;
+.booking-ticket > h2 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  padding: 1.5rem 1.6rem 1.6rem;
+  border-radius: 18px 18px 0 0;
+  background: var(--bench);
+  color: var(--bench-ink);
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem);
+  -webkit-mask:
+    radial-gradient(circle 13px at 0 100%, transparent 12.5px, #000 13px),
+    radial-gradient(circle 13px at 100% 100%, transparent 12.5px, #000 13px);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle 13px at 0 100%, transparent 12.5px, #000 13px),
+    radial-gradient(circle 13px at 100% 100%, transparent 12.5px, #000 13px);
+  mask-composite: intersect;
+}
+
+/* A rubber stamp. Decoration: the heading already says it. */
+.booking-ticket > h2::after {
+  content: "Booked" / "";
+  flex: none;
+  padding: 0.3rem 0.7rem 0.25rem;
+  border: 3px solid var(--gold);
+  border-radius: 8px;
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(6deg);
+  margin-top: 0.35rem;
 }
 
 .ticket {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.1rem 1.25rem;
-  padding: 0.9rem 0 0.2rem;
-  border-top: 2px dashed var(--line);
-  border-bottom: 2px dashed var(--line);
+  margin: 0;
+  padding: 1.5rem 1.6rem 0.75rem;
+  border-top: 3px dashed var(--line);
+  background: var(--card);
+  -webkit-mask:
+    radial-gradient(circle 13px at 0 0, transparent 12.5px, #000 13px),
+    radial-gradient(circle 13px at 100% 0, transparent 12.5px, #000 13px);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle 13px at 0 0, transparent 12.5px, #000 13px),
+    radial-gradient(circle 13px at 100% 0, transparent 12.5px, #000 13px);
+  mask-composite: intersect;
 }
 
 .ticket dt {
   color: var(--ink-soft);
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .ticket dd {
-  margin: 0 0 0.8rem;
+  margin: 0 0 0.95rem;
 }
 
 .ticket-ref {
-  font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 1.3rem;
-  letter-spacing: 0.06em;
+  display: inline-block;
+  padding: 0.1rem 0.7rem;
+  border: 2px dashed var(--note-edge);
+  border-radius: 8px;
+  background: var(--note);
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+}
+
+.booking-ticket > h3 {
+  margin: -1px 0 0;
+  padding: 1.4rem 1.6rem 0.75rem;
+  border-top: 2px dashed var(--line);
+  background: var(--card);
+}
+
+.booking-ticket > ol {
+  margin: -1px 0 0;
+  padding: 1px 1.6rem 1.25rem 4.2rem;
+  border-radius: 0 0 18px 18px;
+  background: var(--card);
 }
 
 /* ── People ─────────────────────────────────────────────────────────── */
 
 ul.fixers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  max-width: none;
   padding: 0;
   list-style: none;
 }
 
 ul.fixers li {
   margin: 0;
-  padding: 0.7rem 0;
-  border-bottom: 2px dashed var(--line);
+  padding: 0.9rem 1.15rem 1rem;
+  border: 2px solid var(--ink);
+  border-top: 12px solid var(--rust);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+ul.fixers li:nth-child(3n + 2) {
+  border-top-color: var(--teal);
+}
+
+ul.fixers li:nth-child(3n) {
+  border-top-color: var(--gold);
+}
+
+ul.fixers strong {
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-size: 1.3rem;
+  font-weight: 600;
 }
 
 /* ── Footer ─────────────────────────────────────────────────────────── */
@@ -668,29 +1160,37 @@ ul.fixers li {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.5rem 3rem;
-  padding: 2rem max(1.25rem, calc((100% - 66rem) / 2)) 1.5rem;
-  background: var(--ink);
-  color: var(--paper);
+  padding: 2.25rem var(--pad) 1.75rem;
+  background: var(--bench-deep);
+  color: var(--bench-ink);
+  --focus-gap: var(--bench-deep);
+}
+
+/* Pinking shears again, the other way up. */
+.site-footer::before {
+  content: "";
+  grid-column: 1 / -1;
+  height: 14px;
+  margin: calc(-2.25rem - 14px) calc(-1 * var(--pad)) 2.25rem;
+  background: conic-gradient(from 135deg at 50% 0, var(--bench-deep) 90deg, transparent 0) 50% 0 / 28px 14px repeat-x;
 }
 
 .site-footer a {
-  color: var(--paper);
+  color: var(--bench-ink);
 }
 
 .site-footer a:hover {
-  color: #ffffff;
-}
-
-.site-footer :focus-visible {
-  outline-color: var(--paper);
-  box-shadow: 0 0 0 3px var(--ink);
+  color: var(--bench-ink);
+  text-decoration-color: var(--gold);
 }
 
 .footer-kicker {
-  margin-bottom: 0.35rem;
-  color: #f0c9b8;
-  font-size: 1rem;
-  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: var(--gold);
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 .site-footer p {
@@ -698,10 +1198,10 @@ ul.fixers li {
 }
 
 .footer-demo {
-  margin: 0;
-  padding-top: 1rem;
-  border-top: 2px dashed #5b676b;
-  color: #d9d3c4;
+  margin: 0.5rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 2px dashed var(--bench-line);
+  color: var(--bench-soft);
   font-size: 1rem;
 }
 
@@ -709,11 +1209,11 @@ ul.fixers li {
 
 @media (min-width: 40rem) {
   .ticket {
-    grid-template-columns: 11rem 1fr;
+    grid-template-columns: 11.5rem 1fr;
   }
 
   .ticket dt {
-    padding-top: 0.2rem;
+    padding-top: 0.3rem;
   }
 
   .site-footer {
@@ -729,39 +1229,258 @@ ul.fixers li {
   }
 }
 
+@media (min-width: 60rem) {
+  /* Three across, then two: the last row is as wide as the first. */
+  #how-it-works + ol {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  #how-it-works + ol > li {
+    grid-column: span 2;
+  }
+
+  #how-it-works + ol > li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  /* The lamp. It is a picture of the heading, so it says nothing of its own. */
+  body:has(.site-name[aria-current]) .page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    column-gap: 3rem;
+    align-items: center;
+  }
+
+  body:has(.site-name[aria-current]) .page-head > * {
+    grid-column: 1;
+  }
+
+  body:has(.site-name[aria-current]) .page-head::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    min-height: 20rem;
+    background:
+      url("/img/lamp.svg") center / contain no-repeat,
+      radial-gradient(closest-side at 47% 52%, rgb(255 214 120 / calc(0.42 * var(--glow))), transparent);
+  }
+}
+
 /* ── Narrow screens: the header stacks, and the links stay finger-sized ─ */
 
 @media (max-width: 47.99rem) {
   .site-header {
-    padding-top: 0.85rem;
-  }
-
-  .site-header {
     grid-template-columns: 1fr;
+    padding-top: 0.9rem;
   }
 
   .site-header nav {
     grid-column: 1;
     grid-row: 3;
     justify-self: start;
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
   }
 
   .site-header::after {
     grid-row: 4;
+    margin-top: 0.75rem;
   }
 
   nav[aria-label="Main"] ul {
     gap: 0.1rem 0.15rem;
-    margin-left: -0.6rem;
+    margin-left: -0.65rem;
   }
 
   nav[aria-label="Main"] a {
-    padding: 0.6rem;
+    padding: 0.65rem;
   }
 
   nav[aria-label="Main"] li:last-child {
-    margin-left: 0.6rem;
+    margin-left: 0.65rem;
+  }
+
+  .page-head {
+    padding-top: 1.6rem;
+    padding-bottom: 2rem;
+  }
+
+  .lede {
+    font-size: 1.2rem;
+  }
+
+  .session-card {
+    grid-template-columns: 1.6rem 1fr;
+  }
+
+  .session-card::before {
+    background: var(--rust);
+    border-right-width: 2px;
+  }
+
+  .session-card > * {
+    margin-left: 1rem;
+    margin-right: 1rem;
+  }
+
+  .booking-ticket > h2,
+  .ticket,
+  .booking-ticket > h3 {
+    padding-left: 1.15rem;
+    padding-right: 1.15rem;
+  }
+
+  .booking-ticket > ol {
+    padding-left: 3.4rem;
+    padding-right: 1.15rem;
+  }
+
+  .booking-ticket > h2 {
+    flex-wrap: wrap;
+  }
+
+  .booking-ticket > h2::after {
+    margin-top: 0;
+  }
+}
+
+/* ── Movement ───────────────────────────────────────────────────────── */
+
+@keyframes flicker {
+  0% { --glow: 0; }
+  7% { --glow: 0.85; }
+  11% { --glow: 0.1; }
+  18% { --glow: 0.7; }
+  23%, 52% { --glow: 0; }
+  58% { --glow: 1; }
+  63% { --glow: 0.65; }
+  70%, 100% { --glow: 1; }
+}
+
+/* It starts with the heading already showing, so nothing waits on it. */
+@keyframes print-out {
+  from {
+    clip-path: inset(0 -1rem 78% -1rem);
+    transform: translateY(-0.75rem);
+  }
+
+  to {
+    clip-path: inset(0 -1rem -1rem -1rem);
+    transform: none;
+  }
+}
+
+@keyframes sew {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Moving between pages: the bench stays put, the page changes under it. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  .page-head {
+    view-transition-name: page-head;
+  }
+
+  .page-body {
+    view-transition-name: page-body;
+  }
+
+  ::view-transition-group(page-head) {
+    animation-duration: 240ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  ::view-transition-old(page-body) {
+    animation: 120ms ease-in both fade-out;
+  }
+
+  ::view-transition-new(page-body) {
+    animation: 300ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms both rise-in;
+  }
+
+  /* The lamp on the home page flickers, goes out, and comes back on for good. */
+  body:has(.site-name[aria-current]) .page-head::after {
+    animation: flicker 2.4s 0.35s both;
+  }
+
+  /* A new ticket comes out of the printer. */
+  .booking-ticket {
+    animation: print-out 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* A line of stitching across the top of the window, sewn as you read down. */
+  @supports (animation-timeline: scroll()) {
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 20;
+      height: 5px;
+      background: repeating-linear-gradient(90deg, var(--gold) 0 14px, transparent 14px 24px);
+      clip-path: inset(0 100% 0 0);
+      pointer-events: none;
+      animation: sew linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── When the browser paints its own colours ────────────────────────── */
+
+@media (forced-colors: active) {
+  body::before,
+  body::after,
+  .page-body::before,
+  .site-footer::before,
+  #most + ul > li::before,
+  .session-card::before {
+    display: none;
+  }
+
+  .session-card {
+    grid-template-columns: 1fr;
+  }
+
+  .session-card > * {
+    grid-column: 1;
+  }
+
+  .booking-ticket {
+    filter: none;
+    border: 2px solid CanvasText;
+  }
+
+  .booking-ticket > h2,
+  .ticket {
+    -webkit-mask: none;
+    mask: none;
   }
 }
 
@@ -773,13 +1492,49 @@ ul.fixers li {
   .breadcrumbs,
   .site-footer,
   .lookup-form,
+  .page-body::before,
+  body::before,
+  body::after,
   form {
     display: none;
   }
 
   body {
     background: #ffffff;
+    color: #000000;
     font-size: 12pt;
+  }
+
+  .bench,
+  .page-head,
+  .booking-ticket > h2 {
+    background: none;
+    color: #000000;
+  }
+
+  .site-name,
+  .site-strapline,
+  .lede {
+    color: #000000;
+  }
+
+  .booking-ticket,
+  .session-card,
+  address {
+    filter: none;
+    box-shadow: none;
+  }
+
+  .booking-ticket {
+    animation: none;
+    border: 2px solid #000000;
+    border-radius: 12px;
+  }
+
+  .booking-ticket > h2,
+  .ticket {
+    -webkit-mask: none;
+    mask: none;
   }
 
   a {
