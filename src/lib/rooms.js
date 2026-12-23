@@ -79,8 +79,14 @@ export function parseRoom(content, filePath) {
  *
  * `template` lets the caller supply an already-prepared template (see
  * renderRoomDirectives, which expands a room's nested directives first).
+ *
+ * `wrapper` is where class and label are read from. It is the props unless
+ * the caller says otherwise: a room filled from site data takes its class
+ * and label from the directive only, so a data entry that happens to have
+ * a `label` of its own (a time, a menu item) fills {label} in the template
+ * without also becoming the wrapper's aria-label.
  */
-export function renderRoom(room, props, template = room.template) {
+export function renderRoom(room, props, template = room.template, wrapper = props) {
   // Validate all required props are present
   const missing = room.requires.filter(key => !Object.hasOwn(props, key));
   if (missing.length > 0) {
@@ -97,8 +103,8 @@ export function renderRoom(room, props, template = room.template) {
   );
 
   // Wrap in the semantic element
-  const classAttr = props.class ? ` class="${escapeHtml(props.class)}"` : '';
-  const labelAttr = props.label ? ` aria-label="${escapeHtml(props.label)}"` : '';
+  const classAttr = wrapper.class ? ` class="${escapeHtml(wrapper.class)}"` : '';
+  const labelAttr = wrapper.label ? ` aria-label="${escapeHtml(wrapper.label)}"` : '';
   return `<${room.element}${classAttr}${labelAttr}>\n${html}\n</${room.element}>`;
 }
 
@@ -179,7 +185,7 @@ export function renderRoomDirectives(content, rooms, context = {}) {
   };
 
   // Render one room for one data entry (or for none).
-  const renderOne = (room, props, entry) => {
+  const renderOne = (room, props, entry, wrapper = props) => {
     let template = room.template;
     const held = [];
     if (template.includes('::room[')) {
@@ -195,7 +201,7 @@ export function renderRoomDirectives(content, rooms, context = {}) {
         },
       });
     }
-    const html = renderRoom(room, props, template);
+    const html = renderRoom(room, props, template, wrapper);
     return held.length === 0
       ? html
       : html.replace(/\x00OFDROOM_(\d+)\x00/g, (_, i) => held[Number(i)]);
@@ -290,7 +296,7 @@ export function renderRoomDirectives(content, rooms, context = {}) {
         );
       }
       html = list
-        .map(entry => renderOne(room, { ...propsFromData(entry), ...own }, entry))
+        .map(entry => renderOne(room, { ...propsFromData(entry), ...own }, entry, own))
         .join('\n');
     } else if (Object.hasOwn(props, 'from')) {
       const { from, ...own } = props;
@@ -304,7 +310,7 @@ export function renderRoomDirectives(content, rooms, context = {}) {
           ' — check `data` in ofd.config.js.'
         );
       }
-      html = renderOne(room, { ...propsFromData(entry), ...own }, entry);
+      html = renderOne(room, { ...propsFromData(entry), ...own }, entry, own);
     } else {
       html = renderOne(room, props, scope);
     }

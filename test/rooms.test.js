@@ -66,6 +66,21 @@ describe('rooms filled from site data', () => {
   };
   const render = (source, extra = {}) => renderRoomDirectives(source, rooms, { data, ...extra });
 
+  test('a data entry\'s own label fills {label} without naming the wrapper', () => {
+    const withLabel = new Map([
+      ['choice', parseRoom('<room element="li" requires="label">\n<label for="{id}">{label}</label>\n</room>', 'choice.ofd')],
+    ]);
+    const choices = { times: [{ id: 't1', label: '10:30am', class: 'from-data' }] };
+    const html = renderRoomDirectives('::room[choice]{each="times"}', withLabel, { data: choices });
+    expect(html).toContain('<label for="t1">10:30am</label>');
+    expect(html).not.toContain('aria-label');
+    expect(html).not.toContain('class="from-data"');
+
+    // The directive still names and classes the wrapper.
+    const named = renderRoomDirectives('::room[choice]{each="times" class="slot" label="A time"}', withLabel, { data: choices });
+    expect(named).toContain('<li class="slot" aria-label="A time">');
+  });
+
   test('a fieldset can be a room', () => {
     expect(rooms.get('session').element).toBe('fieldset');
   });

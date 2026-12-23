@@ -76,6 +76,66 @@ describe('a site-mode build', () => {
     expect(report.pages.map(pg => pg.output).sort()).toEqual(['docs/index.html', 'index.html']);
   });
 
+  test('the published report names sources relative to the project, not the machine', async () => {
+    const p = project({
+      'src/pages/index.md': sitePage('Home', 1),
+      'src/pages/docs/index.md': sitePage('Docs', 2),
+    });
+    await p.build();
+
+    const raw = p.read('habitability.json');
+    const report = JSON.parse(raw);
+    expect(report.pages.map(pg => pg.file).sort()).toEqual(['src/pages/docs/index.md', 'src/pages/index.md']);
+    // Nothing in the report gives away where the project lives on disk.
+    expect(raw).not.toContain(p.root);
+    expect(raw).not.toContain(JSON.stringify(p.root).slice(1, -1));
+  });
+
+  test('content kept outside the project is named by its folder, not by the way there', async () => {
+    // A notebook whose entries live in a sibling folder, as a content repository would.
+    const content = mkdtempSync(join(tmpdir(), 'ofd-content-'));
+    projects.push(content);
+    mkdirSync(join(content, 'notes'), { recursive: true });
+    writeFileSync(join(content, 'notes', 'first.md'), entry('first'));
+    const p = project({
+      'ofd.config.js': `export default {
+  siteName: 'Test Lab',
+  siteUrl: 'https://lab.test/',
+  contentRoots: [
+    { path: 'src/pages', mode: 'site' },
+    { path: ${JSON.stringify(join(content, 'notes'))}, mode: 'notebook' },
+  ],
+};
+`,
+      'src/pages/index.md': sitePage('Home', 1),
+    });
+    await p.build();
+
+    const raw = p.read('habitability.json');
+    const files = JSON.parse(raw).pages.map(pg => pg.file).filter(Boolean);
+    expect(files).toContain('src/pages/index.md');
+    expect(files).toContain('notes/first.md');
+    expect(files.some(f => f.includes('..'))).toBe(false);
+    expect(raw).not.toContain(JSON.stringify(content).slice(1, -1));
+  });
+
+  test('outDir builds the project somewhere else and leaves dist/ alone', async () => {
+    const p = project({ 'src/pages/index.md': sitePage('Home', 1), 'public/style.css': 'body{}' });
+    await p.build();
+    p.write('src/pages/index.md', sitePage('Changed', 1));
+
+    const elsewhere = mkdtempSync(join(tmpdir(), 'ofd-out-'));
+    projects.push(elsewhere);
+    const result = await build({ projectRoot: p.root, outDir: elsewhere, quiet: true });
+
+    expect(result.dist).toBe(elsewhere);
+    expect(readFileSync(join(elsewhere, 'index.html'), 'utf-8')).toContain('<h1>Changed</h1>');
+    expect(existsSync(join(elsewhere, 'style.css'))).toBe(true);
+    expect(existsSync(join(elsewhere, 'llms.txt'))).toBe(true);
+    // The project's own dist/ still holds the earlier build.
+    expect(p.read('index.html')).toContain('<h1>Home</h1>');
+  });
+
   test('offers no feed link when there is no feed', async () => {
     const p = project({ 'src/pages/index.md': sitePage('Home', 1) });
     await p.build();

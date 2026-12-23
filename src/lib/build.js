@@ -26,7 +26,7 @@
 import {
   readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, rmSync, rmdirSync, statSync
 } from 'fs';
-import { join, dirname, resolve, relative, sep } from 'path';
+import { join, dirname, basename, resolve, relative, isAbsolute, sep } from 'path';
 import { pathToFileURL } from 'url';
 import matter from 'gray-matter';
 import { loadRooms } from './rooms.js';
@@ -357,6 +357,9 @@ function readPreviousOutputs(dist) {
  * @param {object} [options]
  * @param {string} [options.projectRoot] - the project to build (default: cwd).
  *   Owns config, content, public assets, and the dist/ output.
+ * @param {string} [options.outDir] - where to write the site instead of
+ *   <projectRoot>/dist. For a test, or anything else that wants a build of
+ *   the project without touching the dist/ that is being served.
  * @param {boolean} [options.quiet] - suppress progress output
  * @returns {Promise<object>} { dist, written, skipped, drafts, elapsed, brokenLinks, watchPaths }
  * @throws {BuildError} when the build is blocked
@@ -366,7 +369,7 @@ export async function build(options = {}) {
   const projectRoot = resolve(options.projectRoot || process.cwd());
   const log = options.quiet ? () => {} : (line = '') => console.log(line);
 
-  const DIST = join(projectRoot, 'dist');
+  const DIST = options.outDir ? resolve(options.outDir) : join(projectRoot, 'dist');
   const PAGES_DIR = join(projectRoot, 'src', 'pages');
   const PUBLIC_DIR = join(projectRoot, 'public');
   const CONFIG_PATH = join(projectRoot, 'ofd.config.js');
@@ -710,10 +713,31 @@ export async function build(options = {}) {
   }
 
   // Step 14: Write habitability report
+  //
+  // The report is published with the site, so it names each page's source
+  // relative to the project — never the full path on the author's machine.
+  // Content kept outside the project (a notebook's entries in a sibling
+  // repository, say) is named by its content folder and the path inside it,
+  // not by the climb it takes to get there.
+  const inside = (dir, filePath) => {
+    const rel = relative(dir, filePath);
+    return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel) ? rel : null;
+  };
+  const reportedFile = (filePath) => {
+    if (typeof filePath !== 'string' || !isAbsolute(filePath)) return filePath;
+    const slashes = (p) => p.split(sep).join('/');
+    const inProject = inside(projectRoot, filePath);
+    if (inProject) return slashes(inProject);
+    for (const root of contentRoots) {
+      const inRoot = inside(root.path, filePath);
+      if (inRoot) return slashes(join(basename(root.path), inRoot));
+    }
+    return basename(filePath);
+  };
   const report = {
     timestamp: new Date().toISOString(),
     pages: auditResults.map(r => ({
-      file: r.filePath,
+      file: reportedFile(r.filePath),
       slug: r.slug,
       output: r.output,
       tier: r.tier,
