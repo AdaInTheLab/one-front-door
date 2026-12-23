@@ -1344,6 +1344,97 @@ ul.fixers strong {
   }
 }
 
+/* ── Phones: the next session and its two links, with as little scrolling
+      as the words allow. The headline keeps its two sentences, one a line. ─ */
+
+@media (max-width: 30rem) {
+  .site-header {
+    padding-top: 0.75rem;
+  }
+
+  .site-header nav {
+    margin-top: 0.3rem;
+  }
+
+  nav[aria-label="Main"] a {
+    padding: 0.5rem 0.65rem;
+  }
+
+  nav[aria-label="Main"] li:last-child a {
+    padding: 0.38rem 1rem;
+  }
+
+  .site-header::after {
+    margin-top: 0.5rem;
+  }
+
+  .page-head,
+  body:has(.site-name[aria-current]) .page-head {
+    padding-top: 1.1rem;
+    padding-bottom: 1.4rem;
+  }
+
+  body:has(.site-name[aria-current]) h1 {
+    max-width: none;
+    font-size: min(11.2vw, 3rem);
+  }
+
+  h1::after {
+    margin-top: 0.75rem;
+  }
+
+  .lede {
+    margin-top: 0.8rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  .page-body > :nth-child(1) {
+    margin-top: 1rem;
+  }
+
+  /* A narrower stub and margins give the address room for two lines, not
+     three, and the button room for one. */
+  .session-card {
+    grid-template-columns: 1rem 1fr;
+  }
+
+  .session-card > * {
+    margin-left: 0.7rem;
+    margin-right: 0.7rem;
+  }
+
+  .session-card h3 {
+    margin-top: 0.9rem;
+    font-size: clamp(1.1rem, 6vw, 1.55rem);
+  }
+
+  .session-where {
+    margin-bottom: 0.7rem;
+    font-size: 1rem;
+  }
+
+  .session-places {
+    margin-bottom: 0.8rem;
+    padding-top: 0.7rem;
+    font-size: 1rem;
+  }
+
+  .session-places strong {
+    font-size: 1.1rem;
+  }
+
+  .session-action {
+    gap: 0.6rem 1.25rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .session-action .button {
+    padding: 0.7rem 1rem;
+    font-size: 1rem;
+  }
+}
+
 /* ── Movement ───────────────────────────────────────────────────────── */
 
 @keyframes flicker {

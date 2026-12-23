@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-23T11:29:03.818Z",
+  "ranAt": "2026-12-23T11:59:02.664Z",
   "environment": {
     "browser": "Chrome/159.0.8154.113",
     "os": "win32 10.0.26300",
@@ -142,12 +142,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-56AX22"
+              "detail": "/booking/ARC-WWKYV5"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 11:00am”",
               "ok": true,
-              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am BOOKING REFERENCE ARC-56AX22 WHEN Satur"
+              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am BOOKING REFERENCE ARC-WWKYV5 WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -160,7 +160,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-56AX22: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
+              "detail": "Booking ARC-WWKYV5: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
             },
             {
               "what": "The confirmation survives a refresh",
@@ -319,12 +319,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-MX6J3Z"
+              "detail": "/booking/ARC-5BEDQD"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 6 February 2027 at 10:30am”",
               "ok": true,
-              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am BOOKING REFERENCE ARC-MX6J3Z WHEN Satur"
+              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am BOOKING REFERENCE ARC-5BEDQD WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -337,7 +337,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-MX6J3Z: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
+              "detail": "Booking ARC-5BEDQD: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
             }
           ]
         },
@@ -452,12 +452,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-7E7BFS"
+              "detail": "/booking/ARC-BP4JT8"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 12:30pm”",
               "ok": true,
-              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm BOOKING REFERENCE ARC-7E7BFS WHEN Satur"
+              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm BOOKING REFERENCE ARC-BP4JT8 WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -470,7 +470,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-7E7BFS: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
+              "detail": "Booking ARC-BP4JT8: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
             }
           ]
         },
@@ -567,12 +567,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-Z9A3Q5"
+              "detail": "/booking/ARC-FAR7BJ"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 6 February 2027 at 10:30am”",
               "ok": true,
-              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am BOOKING REFERENCE ARC-Z9A3Q5 WHEN Satur"
+              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am BOOKING REFERENCE ARC-FAR7BJ WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -585,7 +585,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-Z9A3Q5: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
+              "detail": "Booking ARC-FAR7BJ: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
             }
           ]
         },
@@ -756,12 +756,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-Y44CKF"
+              "detail": "/booking/ARC-B7WHXF"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 12:30pm”",
               "ok": true,
-              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm BOOKING REFERENCE ARC-Y44CKF WHEN Satur"
+              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm BOOKING REFERENCE ARC-B7WHXF WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -774,7 +774,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-Y44CKF: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
+              "detail": "Booking ARC-B7WHXF: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
             }
           ]
         },
@@ -859,12 +859,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-T8FAXP"
+              "detail": "/booking/ARC-EHW66A"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 11:00am”",
               "ok": true,
-              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am BOOKING REFERENCE ARC-T8FAXP WHEN Satur"
+              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am BOOKING REFERENCE ARC-EHW66A WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -877,7 +877,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-T8FAXP: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
+              "detail": "Booking ARC-EHW66A: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
             }
           ]
         }
@@ -1018,12 +1018,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-TVN4XH"
+              "detail": "/booking/ARC-TJM3X4"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 11:00am”",
               "ok": true,
-              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am BOOKING REFERENCE ARC-TVN4XH WHEN Satur"
+              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am BOOKING REFERENCE ARC-TJM3X4 WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -1036,7 +1036,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-TVN4XH: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
+              "detail": "Booking ARC-TJM3X4: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
             },
             {
               "what": "The confirmation survives a refresh",
@@ -1195,12 +1195,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-2V2XRC"
+              "detail": "/booking/ARC-XTGJBN"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 6 February 2027 at 10:30am”",
               "ok": true,
-              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am BOOKING REFERENCE ARC-2V2XRC WHEN Satur"
+              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am BOOKING REFERENCE ARC-XTGJBN WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -1213,7 +1213,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-2V2XRC: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
+              "detail": "Booking ARC-XTGJBN: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
             }
           ]
         },
@@ -1328,12 +1328,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-D238KW"
+              "detail": "/booking/ARC-YCKNQR"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 12:30pm”",
               "ok": true,
-              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm BOOKING REFERENCE ARC-D238KW WHEN Satur"
+              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm BOOKING REFERENCE ARC-YCKNQR WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -1346,7 +1346,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-D238KW: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
+              "detail": "Booking ARC-YCKNQR: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
             }
           ]
         },
@@ -1443,12 +1443,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-ZDRJPN"
+              "detail": "/booking/ARC-AV25KZ"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 6 February 2027 at 10:30am”",
               "ok": true,
-              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am BOOKING REFERENCE ARC-ZDRJPN WHEN Satur"
+              "detail": "You’re booked: Saturday 6 February 2027 at 10:30am BOOKING REFERENCE ARC-AV25KZ WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -1461,7 +1461,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-ZDRJPN: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
+              "detail": "Booking ARC-AV25KZ: Saturday 6 February 2027 at 10:30am — Alderbank Repair Café"
             }
           ]
         },
@@ -1632,12 +1632,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-Z6W5V9"
+              "detail": "/booking/ARC-X58PGY"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 12:30pm”",
               "ok": true,
-              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm BOOKING REFERENCE ARC-Z6W5V9 WHEN Satur"
+              "detail": "You’re booked: Saturday 16 January 2027 at 12:30pm BOOKING REFERENCE ARC-X58PGY WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -1650,7 +1650,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-Z6W5V9: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
+              "detail": "Booking ARC-X58PGY: Saturday 16 January 2027 at 12:30pm — Alderbank Repair Café"
             }
           ]
         },
@@ -1735,12 +1735,12 @@
             {
               "what": "Lands on a confirmation with its own address",
               "ok": true,
-              "detail": "/booking/ARC-RBV75W"
+              "detail": "/booking/ARC-WWQGRB"
             },
             {
               "what": "It says what was booked: “You’re booked: Saturday 16 January 2027 at 11:00am”",
               "ok": true,
-              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am BOOKING REFERENCE ARC-RBV75W WHEN Satur"
+              "detail": "You’re booked: Saturday 16 January 2027 at 11:00am BOOKING REFERENCE ARC-WWQGRB WHEN Satur"
             },
             {
               "what": "It says where: the room, the hall and the street",
@@ -1753,7 +1753,7 @@
             {
               "what": "The page title names the booking",
               "ok": true,
-              "detail": "Booking ARC-RBV75W: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
+              "detail": "Booking ARC-WWQGRB: Saturday 16 January 2027 at 11:00am — Alderbank Repair Café"
             }
           ]
         }
