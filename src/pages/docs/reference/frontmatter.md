@@ -70,7 +70,7 @@ The `nav` field is a required object with its own sub-fields.
 
 ## Optional Fields {#optional-heading}
 
-These fields enrich the page but don't block the build if missing.
+These fields enrich the page but don't block the build if missing. If you do provide one, it has to be the right type — `draft: "true"` (a string) stops the build rather than quietly publishing the page.
 
 **`description`**
 - Type: `string`
@@ -92,7 +92,7 @@ These fields enrich the page but don't block the build if missing.
 **`draft`**
 - Type: `boolean`
 - Default: `false`
-- What it does: If `true`, the page is excluded from the build. A room under construction.
+- What it does: If `true`, the page is excluded from the build — no HTML, no navigation entry, no line in `llms.txt` or the sitemap. A room under construction.
 
 </section>
 

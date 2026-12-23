@@ -26,21 +26,15 @@
  *   - Per-locale routing (/en/voices/..., /ko/voices/...).
  */
 
+import { escapeHtml as esc, slugify, toDateString, authorNames, authorDisplay } from './util.js';
+
 // ─── Helpers ────────────────────────────────────────────────────────────
 
 /**
- * Normalize author frontmatter into an array of display names.
- * Accepts string, array, or {kind, name} object.
+ * An entry's authors as an array of display names.
  */
 function authorsOf(entry) {
-  const raw = entry.frontmatter.author;
-  if (!raw) return [];
-  const list = Array.isArray(raw) ? raw : [raw];
-  return list.map(a => {
-    if (typeof a === 'string') return a.trim();
-    if (a && typeof a === 'object' && a.name) return String(a.name).trim();
-    return String(a).trim();
-  }).filter(Boolean);
+  return authorNames(entry.frontmatter.author);
 }
 
 /**
@@ -86,50 +80,6 @@ function tagsOf(entry) {
   if (!raw) return [];
   const list = Array.isArray(raw) ? raw : [raw];
   return list.map(t => String(t).trim()).filter(Boolean);
-}
-
-/**
- * Convert a display name into a URL-safe slug.
- *   "Ada" → "ada"
- *   "Sage-Claude-Sonnet-4.5" → "sage-claude-sonnet-4-5"
- *   "Copilot-observation-agent-v1" → "copilot-observation-agent-v1"
- */
-function slugify(name) {
-  return String(name)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-/**
- * Format an author frontmatter value for display in an entry card.
- */
-function authorDisplay(value) {
-  if (!value) return '';
-  if (typeof value === 'string') return value;
-  if (Array.isArray(value)) return value.map(authorDisplay).join(' + ');
-  if (typeof value === 'object' && value.name) return String(value.name);
-  return String(value);
-}
-
-/**
- * Normalize a date-ish frontmatter value to an ISO-like string.
- */
-function toDateString(value) {
-  if (!value) return '';
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-  return String(value);
-}
-
-/**
- * HTML escape (minimal — enough for our cards and titles).
- */
-function esc(s) {
-  return String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 // ─── Card Rendering ─────────────────────────────────────────────────────
@@ -303,19 +253,23 @@ function renderPortraitShell(profile) {
 
   if (!figure && !lede && !body) return '';
 
-  const introBlock = `<div class="voice-intro">
+  // Every wrapper here is a labelled section rather than a bare <div> —
+  // aggregate pages go through the same audit as authored ones, and the
+  // framework doesn't get to emit markup it would flag in anyone else's.
+  const about = `About ${profile.voice || 'this voice'}`;
+  const intro = (label) => `<section class="voice-intro" aria-label="${esc(label)}">
 ${lede}
 ${body}
-</div>`;
+</section>`;
 
   if (!figure) {
     // No portrait: intro rendered plain, no shell grid wrapping.
-    return introBlock;
+    return intro(about);
   }
 
-  return `<section class="voice-portrait-shell">
+  return `<section class="voice-portrait-shell" aria-label="${esc(about)}">
 ${figure}
-${introBlock}
+${intro('Introduction')}
 </section>`;
 }
 
@@ -409,11 +363,11 @@ ${listItems}
 
 function renderTagIndex(tagMap) {
   const tags = [...tagMap.entries()]
-    .map(([tag, entries]) => ({ tag, count: entries.length }))
+    .map(([slug, { name, entries }]) => ({ slug, tag: name, count: entries.length }))
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 
   const items = tags.map(t =>
-    `<li><a href="/tags/${esc(slugify(t.tag))}">${esc(t.tag)}</a> <span class="count">(${t.count})</span></li>`
+    `<li><a href="/tags/${esc(t.slug)}">${esc(t.tag)}</a> <span class="count">(${t.count})</span></li>`
   ).join('\n  ');
 
   const body = `<p class="lede">Every tag present in the notebook, most-used first. Each page lists the entries that carry that tag.</p>
@@ -432,7 +386,7 @@ function renderTagIndex(tagMap) {
   });
 }
 
-function renderTagPage(tag, entries) {
+function renderTagPage(tagSlug, tag, entries) {
   const sorted = sortByDateDesc(entries);
   const countLabel = entries.length === 1 ? '1 entry' : `${entries.length} entries`;
 
@@ -455,7 +409,7 @@ ${listItems}
 </ul>`;
 
   return syntheticPage({
-    slug: `/tags/${slugify(tag)}`,
+    slug: `/tags/${tagSlug}`,
     heading: `#${tag}`,
     purpose: `Every entry in the notebook tagged "${tag}".`,
     description: `Entries tagged ${tag}.`,
@@ -516,7 +470,7 @@ function renderBurrowPage(burrow, entries) {
     : `<p class="lede">The ${esc(burrow.name || burrow.slug)} burrow.</p>`;
 
   const description = burrow.description
-    ? `<div class="burrow-description">${burrow.description}</div>`
+    ? `<section class="burrow-description" aria-label="About this burrow">${burrow.description}</section>`
     : '';
 
   let streamBlock;
@@ -793,16 +747,23 @@ export const FEEDS = {
 export function generateAggregatePages(pages, profiles = new Map(), options = {}) {
   const entries = pages.filter(p => p.mode === 'notebook');
 
+  // Group entries under a slug → { name, entries[] }. Names that differ
+  // only in case or punctuation ("AI Ethics", "ai-ethics") share a slug, so
+  // they share a page: the first spelling seen becomes the display name. An
+  // entry is listed once per group even if it names the group twice, and a
+  // name with nothing sluggable in it ("!!!") gets no page.
+  const groupInto = (map, name, entry) => {
+    const slug = slugify(name);
+    if (!slug) return;
+    if (!map.has(slug)) map.set(slug, { name, entries: [] });
+    const group = map.get(slug);
+    if (!group.entries.includes(entry)) group.entries.push(entry);
+  };
+
   // Group entries by author slug → { name, entries[] }
   const voiceMap = new Map();
   for (const entry of entries) {
-    for (const author of authorsOf(entry)) {
-      const slug = slugify(author);
-      if (!voiceMap.has(slug)) {
-        voiceMap.set(slug, { name: author, entries: [] });
-      }
-      voiceMap.get(slug).entries.push(entry);
-    }
+    for (const author of authorsOf(entry)) groupInto(voiceMap, author, entry);
   }
 
   // Voices declared only via profile (no entries yet) still get pages.
@@ -812,13 +773,10 @@ export function generateAggregatePages(pages, profiles = new Map(), options = {}
     }
   }
 
-  // Group by tag (preserving original tag string for display)
+  // Group by tag slug (preserving the original tag string for display)
   const tagMap = new Map();
   for (const entry of entries) {
-    for (const tag of tagsOf(entry)) {
-      if (!tagMap.has(tag)) tagMap.set(tag, []);
-      tagMap.get(tag).push(entry);
-    }
+    for (const tag of tagsOf(entry)) groupInto(tagMap, tag, entry);
   }
 
   const out = [];
@@ -833,8 +791,8 @@ export function generateAggregatePages(pages, profiles = new Map(), options = {}
 
   if (tagMap.size > 0) {
     out.push(renderTagIndex(tagMap));
-    for (const [tag, tagEntries] of tagMap) {
-      out.push(renderTagPage(tag, tagEntries));
+    for (const [slug, { name, entries: tagEntries }] of tagMap) {
+      out.push(renderTagPage(slug, name, tagEntries));
     }
   }
 

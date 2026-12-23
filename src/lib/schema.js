@@ -16,6 +16,8 @@
  *     Accepts HPL's historical frontmatter vocabulary with graceful fallbacks.
  */
 
+import { firstMarkdownHeading } from './util.js';
+
 const REQUIRED_FIELDS = {
   purpose: {
     type: 'string',
@@ -75,6 +77,9 @@ const NAV_FIELDS = {
   }
 };
 
+// Optional fields don't have to be present — but when they are, they have
+// to be the right shape. `draft: "true"` (a string) would otherwise be
+// silently ignored and publish a page its author meant to hold back.
 const OPTIONAL_FIELDS = {
   description: { type: 'string' },
   voice: { type: 'string' },
@@ -107,6 +112,16 @@ export function validateFrontmatter(data, filePath) {
       if (error) {
         errors.push(`[${context}] ${error}`);
       }
+    }
+  }
+
+  // Check optional fields, when present
+  for (const [key, field] of Object.entries(OPTIONAL_FIELDS)) {
+    const val = data[key];
+    if (val === undefined || val === null) continue;
+    if (typeof val !== field.type) {
+      const expected = field.type === 'boolean' ? 'true or false' : `a ${field.type}`;
+      errors.push(`[${context}] ${key} must be ${expected} — got ${JSON.stringify(val)}.`);
     }
   }
 
@@ -180,9 +195,24 @@ const NOTEBOOK_REQUIRED = {
  * content that declared the title in the body rather than in frontmatter.
  */
 function deriveTitleFromBody(body) {
-  if (typeof body !== 'string') return null;
-  const match = body.match(/^\s*#{1,2}\s+(.+?)\s*$/m);
-  return match ? match[1].trim() : null;
+  const heading = firstMarkdownHeading(body);
+  return heading ? heading.text : null;
+}
+
+/**
+ * A notebook slug becomes part of a URL and of a path under dist/. It may
+ * contain slashes (nested paths), but must not be able to climb out of the
+ * output directory or need escaping in a URL.
+ */
+function slugProblem(slug) {
+  const s = String(slug);
+  if (s.trim() !== s || /\s/.test(s)) return 'contains whitespace';
+  if (/[\\<>"'?#%]/.test(s)) return 'contains characters that are unsafe in a URL path';
+  if (s.startsWith('/') || s.endsWith('/')) return 'must not start or end with a slash';
+  if (s.split('/').some(part => part === '' || part === '.' || part === '..')) {
+    return 'contains an empty or relative path segment';
+  }
+  return null;
 }
 
 /**
@@ -213,6 +243,13 @@ export function validateNotebookFrontmatter(data, filePath, body) {
   if (!normalized.slug && normalized.id) normalized.slug = normalized.id;
   if (!normalized.slug) {
     errors.push(`[${context}] slug is required — every entry needs a stable URL.`);
+  } else {
+    const problem = slugProblem(normalized.slug);
+    if (problem) {
+      errors.push(`[${context}] slug "${normalized.slug}" ${problem} — a stable URL has to be a plain path.`);
+    } else {
+      normalized.slug = String(normalized.slug);
+    }
   }
 
   // Type: accept `category` as fallback (legacy HPL vocabulary)

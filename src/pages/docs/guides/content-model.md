@@ -94,7 +94,7 @@ jsonld:
     name: "Jane Doe"
 ```
 
-**`draft`** — Boolean. If `true`, the page is excluded from the build. A room under construction.
+**`draft`** — Boolean. If `true`, the page is excluded from the build and from every wayfinding file. A room under construction.
 
 ```yaml
 draft: true
@@ -149,7 +149,7 @@ Every markdown file goes through this pipeline:
 5. **Process heading IDs** — `{#custom-id}` syntax converted to `id` attributes.
 6. **Apply layout** — Content wrapped in the site layout with navigation.
 7. **Generate JSON-LD** — Structured data from frontmatter, embedded in `<head>`.
-8. **Semantic audit** — 9-point habitability check. Build fails here if the page isn't habitable.
+8. **Semantic audit** — 10-point habitability check. Build fails here if the page isn't habitable.
 9. **Write output** — HTML to `dist/`, wayfinding artifacts generated.
 
 Every step is a gate. Content that doesn't meet the contract doesn't get through.

@@ -45,7 +45,13 @@ bun install
 bun run build
 ```
 
-If the build succeeds, every page is habitable. If it fails, it tells you exactly what's wrong and why.
+If the build succeeds, every page is habitable. If it fails, it tells you exactly what's wrong and why — for every page at once — and writes nothing.
+
+```bash
+bun run dev      # build, serve dist/ at localhost:4177, rebuild on save
+bun run audit    # re-audit the HTML already in dist/ (add --verbose for every check)
+bun test         # the framework's own test suite
+```
 
 ## How Content Works
 
@@ -65,6 +71,8 @@ Your content here.
 ```
 
 The `purpose` field is the key. Every page has to answer "what is this room for?" before it gets to exist. If the author can't write one sentence about why the page exists, the page doesn't build.
+
+A page with `draft: true` is a room under construction: it is left out of the build and out of every wayfinding file.
 
 ## Rooms, Not Components
 
@@ -86,23 +94,32 @@ Use them in Markdown with the directive syntax:
 ::room[member]{name="Sage" role="The Question Holder" description="Fox spirit, researcher."}
 ```
 
+Two props work on every room: `class` sets the wrapper's class, and `label` becomes its `aria-label` — which is how a `section` room gets the name the audit requires.
+
+A project's own `src/rooms/` is loaded on top of the rooms that ship with the framework, and a project's `src/layouts/default.html` replaces the built-in layout.
+
 ## What the Build Checks
 
-The habitability audit runs 9 checks on every rendered page:
+The habitability audit runs 10 checks on every rendered page:
 
 | Check | Severity | What it catches |
 |-------|----------|----------------|
 | Semantic structure | error | Pages with no `<article>`, `<section>`, `<nav>`, etc. |
-| Section labels | error | `<section>` without `aria-label` or `aria-labelledby` |
+| Section labels | error | `<section>` without a non-empty `aria-label` or `aria-labelledby` |
 | Heading hierarchy | error | Skipping from `<h2>` to `<h4>` |
 | No bare divs | warning | `<div>` without a `role` attribute |
-| Link text | error | "Click here", "Learn more", "Read this" |
+| Link text | error | Links that say only "click here", "learn more", "this" — or nothing at all |
 | Image alt text | error | Missing or meaningless alt attributes |
 | Single h1 | error | Zero or multiple `<h1>` elements |
+| Single main | error | More than one `<main>` element |
 | Navigation | error | Missing `<nav>` or nav without links |
 | No inline styles | warning | `style=""` attributes in markup |
 
 Errors block the build. Warnings are reported but don't block.
+
+Notebook entries with `type: trace` are raw by design, so they are audited at a relaxed tier: link text drops to a warning, and two trace-only checks are added (a trace must carry a `published_at` date, and should carry tags).
+
+In site mode, one failing page blocks the whole build and nothing is written — the last good `dist/` stays as it was. In notebook mode, a failing entry is skipped and reported, and is left out of every index, feed and map so nothing links to a page that isn't there.
 
 ## What Gets Generated
 
@@ -111,10 +128,11 @@ From your Markdown content, the build automatically produces:
 - **`dist/*.html`** — Semantic HTML pages wrapped in your layout
 - **`dist/llms.txt`** — A lobby map for AI agents, generated from all pages' frontmatter
 - **`dist/sitemap.xml`** — Standard sitemap
+- **`dist/rss.xml`** — A feed of notebook entries (only when the site has a notebook)
 - **`dist/habitability.json`** — Audit report with per-page scores and check results
 - **JSON-LD** — Structured data embedded in each page, derived from frontmatter
 
-You never write wayfinding files by hand. They're build artifacts.
+You never write wayfinding files by hand. They're build artifacts. Pages the build wrote last time and no longer produces are removed from `dist/`; files it never wrote are left alone.
 
 ## Project Structure
 
@@ -128,9 +146,13 @@ one-front-door/
 │       ├── schema.js    # Frontmatter validation
 │       ├── rooms.js     # Room parser and renderer
 │       ├── pipeline.js  # Markdown → HTML content pipeline
-│       ├── audit.js     # Habitability checker
-│       ├── wayfinding.js # llms.txt, JSON-LD, sitemap generation
-│       └── build.js     # Build orchestrator
+│       ├── audit.js     # Habitability checker (and the `audit` command)
+│       ├── aggregates.js # Voice, tag and burrow pages for notebooks
+│       ├── wayfinding.js # llms.txt, JSON-LD, sitemap, RSS generation
+│       ├── build.js     # Build orchestrator
+│       ├── dev.js       # Dev server: serve, watch, rebuild
+│       └── util.js      # Shared helpers (escaping, slugs, dates)
+├── test/                # bun test
 ├── public/              # Static assets (copied to dist/)
 ├── ofd.config.js        # Site configuration
 ├── SPEC.md              # The full habitability design spec

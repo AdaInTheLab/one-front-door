@@ -147,7 +147,7 @@ The core insight: **if you want habitability, make it structural**. A linter you
 
 ### How It Works
 
-Every page is a Markdown file with required frontmatter. The `purpose` field forces the author to answer "what is this room for?" before the page gets to exist. The build pipeline validates structure, injects semantic components, runs a 9-point habitability audit, and generates wayfinding artifacts (llms.txt, sitemap, JSON-LD) automatically.
+Every page is a Markdown file with required frontmatter. The `purpose` field forces the author to answer "what is this room for?" before the page gets to exist. The build pipeline validates structure, injects semantic components, runs a 10-point habitability audit, and generates wayfinding artifacts (llms.txt, sitemap, JSON-LD) automatically.
 
 If a page fails the audit, it doesn't build. The error messages teach the philosophy:
 

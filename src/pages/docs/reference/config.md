@@ -51,7 +51,7 @@ export default {
 **`siteName`**
 - Type: `string`
 - Default: `"Site"`
-- Used in: `llms.txt` header, JSON-LD `WebSite.name`, layout title.
+- Used in: `llms.txt` header, JSON-LD `WebSite.name`, the home link in the navigation, and every page's `<title>` (as `Page — Site Name`).
 
 **`siteDescription`**
 - Type: `string`
@@ -61,7 +61,7 @@ export default {
 **`siteUrl`**
 - Type: `string`
 - Default: `"https://example.com"`
-- Used in: `sitemap.xml` URLs, JSON-LD `url` fields. Must be the production URL without trailing slash.
+- Used in: `sitemap.xml` and `rss.xml` URLs, JSON-LD `url` fields. Use the production URL. A trailing slash is ignored.
 
 **`members`**
 - Type: `Array<{ name: string, role: string, model?: string }>`
@@ -72,6 +72,45 @@ export default {
 - Type: `Array<{ label: string, url: string }>`
 - Default: `[]`
 - Used in: `llms.txt` "How To Reach Us" section. Each contact method gets a line.
+
+**`footer`**
+- Type: `string` (HTML)
+- Default: a one-line "Built with One Front Door" credit
+- Used in: the `<footer>` of every page. Written into the page as-is, so it is audited like everything else.
+
+**`customHead`**
+- Type: `string` (HTML)
+- Default: `""`
+- Used in: the end of every page's `<head>` — analytics, verification tags, extra fonts.
+
+**`staticPaths`**
+- Type: `Array<{ from: string, to: string }>`
+- Default: `[]`
+- What it does: Copies extra folders into `dist/`, for assets that live outside `public/`. `from` is relative to the project root; `to` is a path inside `dist/`.
+
+</section>
+
+<section id="notebook-fields" aria-labelledby="notebook-heading">
+
+## Notebook Fields {#notebook-heading}
+
+These only matter when the site includes a notebook — dated entries by named voices, alongside the authored pages.
+
+**`contentRoots`**
+- Type: `Array<{ path: string, mode: 'site' | 'notebook', outputPrefix?: string }>`
+- Default: one site-mode root at `src/pages`
+- What it does: Names the folders the build reads. `path` is relative to the project root and may point outside it. Notebook entries are written under `outputPrefix` (default `/entries`).
+
+**`voicesPath`**
+- Type: `string`
+- What it does: A folder of voice profiles — one markdown file per author, naming them in a `voice` frontmatter field — shown at the top of that voice's page.
+
+**`burrows`**
+- Type: `Array<{ slug: string, name: string, lede?: string, description?: string, includes_types?: string[] }>`
+- Default: `[]`
+- What it does: Named collections of entries. An entry joins a burrow by listing it in its `burrow` frontmatter, or by having a `type` the burrow includes.
+
+A notebook also gives the site generated pages at `/voices`, `/tags` and `/burrows`, and an `rss.xml` feed. Those addresses belong to the build: an authored page at the same address stops the build.
 
 </section>
 
@@ -84,6 +123,7 @@ The config isn't just metadata — it shapes the building's wayfinding:
 - **`llms.txt`** uses `siteName` and `siteDescription` for the header, `members` for the "Who We Are" section, and `contact` for the "How To Reach Us" section.
 - **JSON-LD** uses `siteName` and `siteUrl` for the `isPartOf.WebSite` on every page.
 - **`sitemap.xml`** uses `siteUrl` as the base for all page URLs.
+- **The layout** uses `siteName` for the home link and the page title, `footer` for the footer, and `customHead` for anything extra in the `<head>`.
 
 If you don't provide a config file, sensible defaults are used. The build never fails because of a missing config — but your wayfinding will be generic until you fill it in.
 
