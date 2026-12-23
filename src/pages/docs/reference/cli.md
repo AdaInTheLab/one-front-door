@@ -14,6 +14,45 @@ schema: "WebPage"
 
 OFD's CLI is minimal by design. Three commands for your site, one for the framework itself. No flags you need to memorize. The build does the right thing by default.
 
+This page shows them as the `bun run` scripts of this repository. In a project of your own they are the `ofd` command, described next.
+
+</section>
+
+<section id="ofd" aria-labelledby="ofd-heading">
+
+## The ofd command {#ofd-heading}
+
+A project that depends on `one-front-door` gets an `ofd` command. Run it from the project's own directory — the one that holds `ofd.config.js` and `src/pages/`:
+
+```bash
+ofd build              # build ./dist; exits 1 if the build is blocked
+ofd dev --port 4000    # build, serve, rebuild on change
+ofd audit --verbose    # audit the pages already in ./dist
+```
+
+The usual place for them is the project's `package.json`:
+
+```json
+{
+  "scripts": {
+    "build": "ofd build",
+    "dev": "ofd dev",
+    "audit": "ofd audit"
+  }
+}
+```
+
+The same build is available to a script. `outDir` writes somewhere other than `dist/`, which is how a test can build a site without touching the copy being served:
+
+```javascript
+import { build, BuildError } from 'one-front-door';
+
+const result = await build({ projectRoot: process.cwd(), outDir: '/tmp/site', quiet: true });
+// result.written — how many pages; result.brokenLinks — links that lead nowhere
+```
+
+`build` throws a `BuildError` when the build is blocked. The package also exports `auditHTML`, `auditDist`, `formatAuditReport`, `loadProjectRooms`, `renderRooms` and `lookup`, for a server that needs to render a room with live data the way the build would.
+
 </section>
 
 <section id="build" aria-labelledby="build-heading">
@@ -32,11 +71,12 @@ bun run build
 2. Loads the framework's `.ofd` rooms, then your project's `src/rooms/` on top of them
 3. Discovers all `.md` files in `src/pages/` (or in the `contentRoots` your config names)
 4. For each page: validates frontmatter, processes room directives, parses markdown, applies layout. Pages marked `draft: true` are left out.
-5. Runs the 10-point habitability audit on each rendered page
+5. Runs the 11-point habitability audit on each rendered page
 6. If any page fails an error-level check, the build stops — after checking every page, so you see all the failures in one run
 7. Writes the pages, then `llms.txt`, `sitemap.xml`, and `habitability.json` (and `rss.xml`, when the site has a notebook)
 8. Removes pages a previous build wrote that this one no longer produces
 9. Copies `public/` assets to `dist/`
+10. Follows every internal link and warns about any that lead to a page or file the build didn't produce
 
 Nothing is written until every page has passed. A blocked build leaves the last good `dist/` exactly as it was.
 
@@ -53,6 +93,7 @@ In notebook mode a broken entry doesn't fail the build: the entry is skipped, re
 dist/
 ├── index.html              # Each page as semantic HTML
 ├── about/index.html        # Nested paths become directories
+├── 404.html                # From src/pages/404.md, if you wrote one
 ├── llms.txt                # Auto-generated lobby map
 ├── sitemap.xml             # Auto-generated sitemap
 ├── habitability.json       # Audit report
@@ -90,7 +131,7 @@ bun run audit
 bun run audit --verbose     # list every check, not only the problems
 ```
 
-Reports the same 10 checks as the build, with the same pass/fail semantics, and exits `1` if any page fails. It audits every `.html` file in `dist/` — including hand-written HTML copied in from `public/`, which the build itself never checks.
+Reports the same 11 checks as the build, with the same pass/fail semantics, and exits `1` if any page fails. It audits every `.html` file in `dist/` — including hand-written HTML copied in from `public/`, which the build itself never checks.
 
 </section>
 

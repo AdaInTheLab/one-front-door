@@ -62,7 +62,15 @@ The `nav` field is a required object with its own sub-fields.
 **`nav.parent`**
 - Type: `string | null`
 - Required: No
-- What it does: For nested navigation. The `nav.label` of the parent page, or `null` for top-level pages.
+- What it does: Places the page beneath another one. The value is the address of the page above it, starting with `/` — `"/guides"`, not the parent's label. A page with a parent leaves the main menu, gets a breadcrumb trail back up to the home page, has its top-level section marked as current in the menu, and is listed under its parent in `llms.txt`. Parents can have parents.
+- Error if the address has no page: *"nav.parent is "/guides", but no page lives there — a room can't hang off a wall that isn't built."*
+
+**`nav.hidden`**
+- Type: `boolean`
+- Default: `false`
+- What it does: Keeps the page out of the main menu without giving it a parent — for the home page, which the site name already links to, or a page reached from one place only. The page is still built, and still listed in `llms.txt` and the sitemap.
+
+**The not-found page.** A page at `src/pages/404.md` is written to `404.html` at the top of `dist/`, where most static hosts look for it. It is left out of the menu, `llms.txt` and the sitemap whatever its `nav` says.
 
 </section>
 
@@ -88,6 +96,13 @@ These fields enrich the page but don't block the build if missing. If you do pro
 **`jsonld`**
 - Type: `object`
 - What it does: Additional properties merged into the generated JSON-LD. Use for custom structured data like `author`, `founder`, `datePublished`, etc.
+
+Any string in the frontmatter can point at the site data with `::data[path]`. A value that is only a token takes the data as it is, whatever its type, so a whole object can be handed to `jsonld`:
+
+```yaml
+jsonld:
+  mainEntity: "::data[jsonld.nextEvent]"
+```
 
 **`draft`**
 - Type: `boolean`

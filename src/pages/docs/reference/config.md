@@ -73,6 +73,11 @@ export default {
 - Default: `[]`
 - Used in: `llms.txt` "How To Reach Us" section. Each contact method gets a line.
 
+**`data`**
+- Type: `object`
+- Default: `{}`
+- Used in: pages, frontmatter and rooms. The facts the site states in more than one place — a date, an address, a list of sessions. A page points at one with `::data[venue.name]`; a room is filled from one with `each="sessions"` or `from="venue"`. Values are plain text and are escaped when they are written into a page. A token that points at nothing stops the build and names the closest keys.
+
 **`footer`**
 - Type: `string` (HTML)
 - Default: a one-line "Built with One Front Door" credit
@@ -124,6 +129,9 @@ The config isn't just metadata — it shapes the building's wayfinding:
 - **JSON-LD** uses `siteName` and `siteUrl` for the `isPartOf.WebSite` on every page.
 - **`sitemap.xml`** uses `siteUrl` as the base for all page URLs.
 - **The layout** uses `siteName` for the home link and the page title, `footer` for the footer, and `customHead` for anything extra in the `<head>`.
+- **Pages and rooms** read `data`, so a fact written once in the config reads the same in the page text, the JSON-LD and anything else built from it.
+
+The config is a JavaScript module, so `data` can be worked out rather than typed: import a JSON file, sort a list, pick the next date. Whatever it exports is what the build reads.
 
 If you don't provide a config file, sensible defaults are used. The build never fails because of a missing config — but your wayfinding will be generic until you fill it in.
 
